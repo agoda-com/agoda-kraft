@@ -11,7 +11,8 @@ class AgodaKraftDetektExtension : RuleSetProvider {
         return RuleSet(
             ruleSetId,
             listOf(
-                IgnoredReturnValueRule(config)
+                IgnoredReturnValueRule(config),
+                ManualExceptionAssertion(config),
                 // Add other rules here when there is new ones
             )
         )

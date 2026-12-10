@@ -4,42 +4,43 @@ Welcome to Agoda Kraft, where we kraftily craft Kotlin code quality tools! ðŸ› ï
 
 ## What is Agoda Kraft?
 
-Agoda Kraft is a collection of opinionated Kotlin code quality tools, born from Agoda's experience working with Kotlin at scale. It includes custom rules for both Ktlint and Detekt, ensuring your codebase stays as robust as a fortress.
+Agoda Kraft provides custom [Detekt](https://detekt.dev/) rules for Kotlin. Keep ktlint separate for formatting; Kraft does not register a ktlint ruleset.
 
-## Features
+## Rules
 
-- Custom Ktlint rules to keep your code style consistent
-- Detekt rules that detect code smells
-- Battle-tested at Agoda, because what doesn't break production makes the code stronger
+- [`IgnoredReturnValueRule` (AG001)](doc/AG001.md): legacy opt-in check for discarded function results. For new consumers, start with Detekt's built-in `IgnoredReturnValue`; enabling both can report the same call.
+- [`ManualExceptionAssertion`](doc/ManualExceptionAssertion.md): opt-in check for a manual `try`/`catch` exception assertion in tests.
 
 ## Getting Started
 
 ### Prerequisites
 
-- JDK 17 or higher
-- Gradle 7.4 or higher
-- An undying love for clean code (or at least a strong tolerance for it)
+- **Build Kraft:** JDK 17 and the Gradle 8.12.1 wrapper. Kraft compiles with Kotlin 2.0.21 to match the Detekt 1.23.8 compiler and API.
+- **Run Kraft:** Detekt **1.23.8**. The Kotlin version used to compile the analyzed service is separate from Detekt's internal compiler. The generated service compatibility check used Kotlin **2.3.20**, Gradle **9.6.1**, and JDK **21**. This does not imply Detekt 1.x supports every Kotlin 2.3 language feature.
 
 ### Installation
 
-Add the following to your project's `build.gradle.kts`:
+Apply the [Detekt 1.23.8 Gradle plugin](https://detekt.dev/docs/1.23.8/gettingstarted/gradle/) to the JVM project and add Kraft to its `detektPlugins` configuration. If your build conventions already supply Detekt, apply it without redeclaring a plugin version.
 
 ```kotlin
 dependencies {
-    detektPlugins("io.agodadev:agoda-kraft:0.1.X")
+    detektPlugins("io.agodadev:agoda-kraft:<published-version>")
 }
 ```
 
-[Type Resolution](https://detekt.dev/docs/gettingstarted/type-resolution/) needs to be enabled for some of these rules to work.
+Enable the rules you want in the YAML file your Detekt extension loads:
 
-As noted in docs about JVM/Gradle projects:
+```yaml
+agoda-kraft:
+  active: true
+  IgnoredReturnValueRule:
+    active: false
+  ManualExceptionAssertion:
+    active: true
+    includes: ['**/src/test/**']
+```
 
-- detekt - Runs detekt `WITHOUT` type resolution
-- detektMain - Runs detekt with type resolution on the `main` source set
-- detektTest - Runs detekt with type resolution on the `test` source set
-
-So the best way to run these is to run two Gradle jobs in CI, one for test and one for main. This will 
-also allow you to parallelize in CI, which is not necessarily a bad thing.
+Run `./gradlew detektMain detektTest` for [type-resolved analysis](https://detekt.dev/docs/1.23.8/gettingstarted/type-resolution/). The plain `detekt` task does not resolve types. Add matching include patterns if you also run the rule on custom test source sets.
 
 ### Installation (Optional for IntelliJ)
 
@@ -78,10 +79,6 @@ there are problems from the IDE itself, instead of waiting for a CLI or CI run.
 
 Note: Detekt rules that work with Type Resolution do not work in the IDE, only in CLI, RE: [this issue](https://github.com/detekt/detekt-intellij-plugin/issues/499)
 
-### Usage
-
-Configure Ktlint and Detekt in your project to use Agoda Kraft rules. Don't worry, they don't bite.
-
 ## Development Setup
 
 1. Clone the repository:
@@ -105,6 +102,11 @@ What's that? You prefer VS Code? Well, we suppose you could use it, but let's ju
 ```bash
 ./gradlew test
 ```
+
+To verify a local artifact without an external release, run
+`./gradlew -Pversion=0.1.44-SNAPSHOT publish`. Add `build/staging-deploy` from this
+checkout as a Maven repository in the consumer, and use
+`io.agodadev:agoda-kraft:0.1.44-SNAPSHOT` as its `detektPlugins` coordinate.
 
 ## Contributing
 
