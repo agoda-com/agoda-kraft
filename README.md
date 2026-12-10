@@ -10,6 +10,7 @@ Agoda Kraft provides custom [Detekt](https://detekt.dev/) rules for Kotlin. Keep
 
 - [`IgnoredReturnValueRule` (AG001)](doc/AG001.md): legacy opt-in check for discarded function results. For new consumers, start with Detekt's built-in `IgnoredReturnValue`; enabling both can report the same call.
 - [`ManualExceptionAssertion`](doc/ManualExceptionAssertion.md): opt-in check for a manual `try`/`catch` exception assertion in tests.
+- [`RedundantTypeQualification`](doc/RedundantTypeQualification.md): opt-in check for package qualifiers on already-imported types in top-level signatures.
 
 ## Getting Started
 
@@ -38,6 +39,8 @@ agoda-kraft:
   ManualExceptionAssertion:
     active: true
     includes: ['**/src/test/**']
+  RedundantTypeQualification:
+    active: true
 ```
 
 Run `./gradlew detektMain detektTest` for [type-resolved analysis](https://detekt.dev/docs/1.23.8/gettingstarted/type-resolution/). The plain `detekt` task does not resolve types. Add matching include patterns if you also run the rule on custom test source sets.
