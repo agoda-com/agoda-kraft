@@ -14,6 +14,8 @@ class AgodaKraftDetektExtension : RuleSetProvider {
                 IgnoredReturnValueRule(config),
                 ManualExceptionAssertion(config),
                 RedundantTypeQualification(config),
+                LogCaughtExceptionWithCause(config),
+                NoTupleReturnInPublicApi(config),
                 // Add other rules here when there is new ones
             )
         )

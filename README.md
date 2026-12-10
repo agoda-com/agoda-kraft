@@ -11,6 +11,8 @@ Agoda Kraft provides custom [Detekt](https://detekt.dev/) rules for Kotlin. Keep
 - [`IgnoredReturnValueRule` (AG001)](doc/AG001.md): legacy opt-in check for discarded function results. For new consumers, start with Detekt's built-in `IgnoredReturnValue`; enabling both can report the same call.
 - [`ManualExceptionAssertion` (AG002)](doc/AG002.md): opt-in check for a manual `try`/`catch` exception assertion in tests.
 - [`RedundantTypeQualification` (AG003)](doc/AG003.md): opt-in check for package qualifiers on already-imported types in top-level signatures.
+- [`LogCaughtExceptionWithCause` (AG004)](doc/AG004.md): opt-in check for SLF4J warnings and errors that log a caught exception's message without passing a throwable.
+- [`NoTupleReturnInPublicApi` (AG005)](doc/AG005.md): opt-in check for `Pair` and `Triple` return types in selected public APIs.
 
 ## Getting Started
 
@@ -41,6 +43,13 @@ agoda-kraft:
     includes: ['**/src/test/**']
   RedundantTypeQualification:
     active: true
+  LogCaughtExceptionWithCause:
+    active: false  # Opt in after reviewing the logging policy.
+  NoTupleReturnInPublicApi:
+    active: false  # Opt in after replacing the package name below.
+    packages: ['com.example.api']
+    includes: ['**/src/main/**']
+    excludes: ['**/build/**', '**/generated/**']
 ```
 
 Run `./gradlew detektMain detektTest` for [type-resolved analysis](https://detekt.dev/docs/1.23.8/gettingstarted/type-resolution/). The plain `detekt` task does not resolve types. Add matching include patterns if you also run the rule on custom test source sets.

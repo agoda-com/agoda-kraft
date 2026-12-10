@@ -36,6 +36,7 @@ dependencies {
     testImplementation(kotlin("test-junit5"))
     testImplementation("io.gitlab.arturbosch.detekt:detekt-test:$detektVersion")
     testImplementation(legacyKtlintCore)
+    testImplementation("org.slf4j:slf4j-api:2.0.17")
     testImplementation(platform("org.junit:junit-bom:5.11.4"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
