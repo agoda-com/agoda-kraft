@@ -1,5 +1,6 @@
 plugins {
-    kotlin("jvm") version "1.8.20"
+    // Match the compiler and PSI used by Detekt 1.23.8, not the analyzed project's Kotlin plugin.
+    kotlin("jvm") version "2.0.21"
     `java-library`
     `maven-publish`
     `signing`
@@ -25,18 +26,19 @@ repositories {
     }
 }
 
-dependencies {
-    implementation(kotlin("stdlib"))
-    implementation("com.pinterest.ktlint:ktlint-core:0.48.2")
-    implementation("io.gitlab.arturbosch.detekt:detekt-api:1.23.0")
-    implementation("com.fasterxml.jackson.core:jackson-databind:2.13.3")
+val detektVersion = "1.23.8"
+val legacyKtlintCore = "com.pinterest.ktlint:ktlint-core:0.48.2"
 
-    testImplementation("org.jetbrains.kotlin:kotlin-compiler-embeddable:1.5.0")
-    testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
-    testImplementation("io.gitlab.arturbosch.detekt:detekt-test:1.23.0")
-    testImplementation("org.mockito:mockito-core:4.8.1")
-    testImplementation("org.junit.jupiter:junit-jupiter-api:5.8.1")
-    testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:5.8.1")
+dependencies {
+    compileOnly("io.gitlab.arturbosch.detekt:detekt-api:$detektVersion")
+    compileOnly(legacyKtlintCore)
+
+    testImplementation(kotlin("test-junit5"))
+    testImplementation("io.gitlab.arturbosch.detekt:detekt-test:$detektVersion")
+    testImplementation(legacyKtlintCore)
+    testImplementation(platform("org.junit:junit-bom:5.11.4"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testImplementation("org.assertj:assertj-core:3.24.2")
 }
 
