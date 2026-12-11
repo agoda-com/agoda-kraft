@@ -13,6 +13,23 @@ Agoda Kraft provides custom [Detekt](https://detekt.dev/) rules for Kotlin. Keep
 - [`RedundantTypeQualification` (AG003)](doc/AG003.md): opt-in check for package qualifiers on already-imported types in top-level signatures.
 - [`LogCaughtExceptionWithCause` (AG004)](doc/AG004.md): opt-in check for SLF4J warnings and errors that log a caught exception's message without passing a throwable.
 - [`NoTupleReturnInPublicApi` (AG005)](doc/AG005.md): opt-in check for `Pair` and `Triple` return types in selected public APIs.
+- [`WeakCollectionAssertion` (AG006)](doc/AG006.md): opt-in check for test assertions that only check a collection is empty or non-empty, or contains a fragment of its joined text.
+- [`InterpolatedLogMessage` (AG007)](doc/AG007.md): opt-in check for SLF4J messages built with string templates or concatenation instead of `{}` placeholders.
+- [`ManualSemaphoreHandling` (AG008)](doc/AG008.md): opt-in check for `Semaphore.acquire()` with a manual `try`/`finally` `release()` instead of `withPermit`.
+- [`DecimalToDoubleToString` (AG009)](doc/AG009.md): opt-in check for `BigDecimal.toDouble().toString()` (and `toFloat()`).
+- [`WholeValueAssertion` (AG010)](doc/AG010.md): opt-in check for tests that assert several fields of one value instead of the whole value.
+- [`LookupInLoop` (AG011)](doc/AG011.md): heuristic opt-in check for linear lookups on an outer collection inside a loop.
+- [`RepositoryCallInLoop` (AG012)](doc/AG012.md): heuristic opt-in check for repository/client calls made once per loop iteration.
+- [`ParallelMapForInMemoryWork` (AG013)](doc/AG013.md): opt-in check for configured parallel-map helpers whose lambda does only in-memory work.
+- [`NullableCollectionType` (AG014)](doc/AG014.md): heuristic opt-in check for nullable standard collection types in signatures and properties.
+- [`TrivialForwardingHelper` (AG015)](doc/AG015.md): heuristic opt-in check for private helpers that only forward their parameters to one call.
+- [`RedundantReturnVariable` (AG016)](doc/AG016.md): opt-in check for a local `val` that is returned immediately.
+- [`CommentedOutCode` (AG017)](doc/AG017.md): heuristic opt-in check for commented-out Kotlin code.
+- [`HardcodedOperationalValue` (AG018)](doc/AG018.md): heuristic opt-in check for hardcoded URLs and named timeout/retry-style integer arguments.
+- [`RepeatedParameterGroup` (AG019)](doc/AG019.md): heuristic opt-in check for the same group of parameters repeated across functions in a file.
+- [`PrivateFileLocalExtension` (AG020)](doc/AG020.md): heuristic opt-in check for a private top-level extension used once in its file.
+
+Rules marked heuristic cannot see the whole program (sizes, intent, other files), so expect some false positives and false negatives. Run them in a non-blocking mode first and review the findings before enforcing them. Each rule's document lists what it deliberately does not flag.
 
 ## Getting Started
 
@@ -50,6 +67,48 @@ agoda-kraft:
     packages: ['com.example.api']
     includes: ['**/src/main/**']
     excludes: ['**/build/**', '**/generated/**']
+  # AG006-AG020 are inactive until you set `active: true`; settings shown are the defaults.
+  WeakCollectionAssertion:
+    active: false
+    includes: ['**/src/test/**']
+  InterpolatedLogMessage:
+    active: false
+  ManualSemaphoreHandling:
+    active: false
+  DecimalToDoubleToString:
+    active: false
+  WholeValueAssertion:
+    active: false
+    includes: ['**/src/test/**']
+    minFieldAssertions: 2
+  LookupInLoop:
+    active: false
+  RepositoryCallInLoop:
+    active: false
+    typePatterns: ['.*Repository', '.*Dao', '.*Client', '.*Gateway']
+  ParallelMapForInMemoryWork:
+    active: false
+    functionNames: ['parallelMap', 'pmap']
+  NullableCollectionType:
+    active: false
+    allowedAnnotations: []
+  TrivialForwardingHelper:
+    active: false
+  RedundantReturnVariable:
+    active: false
+  CommentedOutCode:
+    active: false
+    minLines: 1
+  HardcodedOperationalValue:
+    active: false
+    includes: ['**/src/main/**']
+    allowedHosts: []
+  RepeatedParameterGroup:
+    active: false
+    minParameters: 3
+    minOccurrences: 2
+  PrivateFileLocalExtension:
+    active: false
 ```
 
 Run `./gradlew detektMain detektTest` for [type-resolved analysis](https://detekt.dev/docs/1.23.8/gettingstarted/type-resolution/). The plain `detekt` task does not resolve types. Add matching include patterns if you also run the rule on custom test source sets.

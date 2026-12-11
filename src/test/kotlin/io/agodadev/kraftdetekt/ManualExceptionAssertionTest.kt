@@ -1,14 +1,13 @@
 package io.agodadev.kraftdetekt
 
 import io.gitlab.arturbosch.detekt.api.Config
-import io.gitlab.arturbosch.detekt.rules.KotlinCoreEnvironmentTest
 import io.gitlab.arturbosch.detekt.test.compileAndLintWithContext
 import org.assertj.core.api.Assertions.assertThat
-import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
 import org.junit.jupiter.api.Test
 
-@KotlinCoreEnvironmentTest
-class ManualExceptionAssertionTest(private val environment: KotlinCoreEnvironment) {
+class ManualExceptionAssertionTest {
+    private val environment = KraftTestEnvironment.environment
+
     @Test
     fun `reports a JUnit fail followed by assertions on the caught exception`() {
         val findings = lint("""

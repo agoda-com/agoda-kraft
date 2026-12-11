@@ -1,14 +1,13 @@
 package io.agodadev.kraftdetekt
 
 import io.gitlab.arturbosch.detekt.api.Config
-import io.gitlab.arturbosch.detekt.rules.KotlinCoreEnvironmentTest
 import io.gitlab.arturbosch.detekt.test.compileAndLintWithContext
 import org.assertj.core.api.Assertions.assertThat
-import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
 import org.junit.jupiter.api.Test
 
-@KotlinCoreEnvironmentTest
-class RedundantTypeQualificationTest(private val environment: KotlinCoreEnvironment) {
+class RedundantTypeQualificationTest {
+    private val environment = KraftTestEnvironment.environment
+
     @Test
     fun `reports a qualified type that can use its existing import`() {
         val findings = lint("""

@@ -16,6 +16,21 @@ class AgodaKraftDetektExtension : RuleSetProvider {
                 RedundantTypeQualification(config),
                 LogCaughtExceptionWithCause(config),
                 NoTupleReturnInPublicApi(config),
+                WeakCollectionAssertion(config),
+                InterpolatedLogMessage(config),
+                ManualSemaphoreHandling(config),
+                DecimalToDoubleToString(config),
+                WholeValueAssertion(config),
+                LookupInLoop(config),
+                RepositoryCallInLoop(config),
+                ParallelMapForInMemoryWork(config),
+                NullableCollectionType(config),
+                TrivialForwardingHelper(config),
+                RedundantReturnVariable(config),
+                CommentedOutCode(config),
+                HardcodedOperationalValue(config),
+                RepeatedParameterGroup(config),
+                PrivateFileLocalExtension(config),
                 // Add other rules here when there is new ones
             )
         )
