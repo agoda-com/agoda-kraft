@@ -1,0 +1,68 @@
+package io.agodadev.kraftdetekt
+
+import io.gitlab.arturbosch.detekt.api.CodeSmell
+import io.gitlab.arturbosch.detekt.api.Config
+import io.gitlab.arturbosch.detekt.api.Debt
+import io.gitlab.arturbosch.detekt.api.Entity
+import io.gitlab.arturbosch.detekt.api.Issue
+import io.gitlab.arturbosch.detekt.api.Rule
+import io.gitlab.arturbosch.detekt.api.Severity
+import io.gitlab.arturbosch.detekt.api.internal.RequiresTypeResolution
+import org.jetbrains.kotlin.descriptors.VariableDescriptor
+import org.jetbrains.kotlin.psi.KtCallExpression
+import org.jetbrains.kotlin.psi.KtCatchClause
+import org.jetbrains.kotlin.psi.KtExpression
+import org.jetbrains.kotlin.psi.KtNameReferenceExpression
+import org.jetbrains.kotlin.psi.KtQualifiedExpression
+import org.jetbrains.kotlin.psi.psiUtil.collectDescendantsOfType
+import org.jetbrains.kotlin.psi.psiUtil.getStrictParentOfType
+import org.jetbrains.kotlin.resolve.BindingContext
+import org.jetbrains.kotlin.resolve.calls.util.getResolvedCall
+import org.jetbrains.kotlin.resolve.descriptorUtil.fqNameSafe
+import org.jetbrains.kotlin.types.checker.KotlinTypeChecker
+import org.jetbrains.kotlin.types.typeUtil.builtIns
+import org.jetbrains.kotlin.types.typeUtil.makeNotNullable
+
+@RequiresTypeResolution
+class LogCaughtExceptionWithCause(config: Config) : Rule(config) {
+    override val issue = Issue(
+        javaClass.simpleName,
+        Severity.CodeSmell,
+        "Preserve the throwable when logging a caught exception's message with SLF4J.",
+        Debt.FIVE_MINS,
+    )
+
+    override fun visitCallExpression(expression: KtCallExpression) {
+        super.visitCallExpression(expression)
+        val catchParameter = expression.getStrictParentOfType<KtCatchClause>()?.catchParameter ?: return
+        val caught = bindingContext[BindingContext.VALUE_PARAMETER, catchParameter] ?: return
+        val callee = expression.getResolvedCall(bindingContext)?.resultingDescriptor?.fqNameSafe?.asString()
+        if (callee != "org.slf4j.Logger.warn" && callee != "org.slf4j.Logger.error") return
+
+        val arguments = expression.valueArguments
+        val last = arguments.lastOrNull() ?: return
+        if (last.getSpreadElement() != null) return
+        val lastType = last.getArgumentExpression()?.let(bindingContext::getType) ?: return
+        // SLF4J recognizes the final Throwable even when it is a formatting argument.
+        if (KotlinTypeChecker.DEFAULT.isSubtypeOf(lastType.makeNotNullable(), lastType.builtIns.throwable.defaultType)) {
+            return
+        }
+        if (arguments.none { it.getArgumentExpression()?.referencesCaughtMessage(caught) == true }) return
+
+        val message = "Pass '${catchParameter.name}' as the final log argument to preserve its stack trace."
+        report(CodeSmell(issue, Entity.from(expression), message))
+    }
+
+    private fun KtExpression.referencesCaughtMessage(caught: VariableDescriptor): Boolean {
+        fun KtQualifiedExpression.matches(): Boolean {
+            val property = selectorExpression as? KtNameReferenceExpression ?: return false
+            val name = property.getReferencedName()
+            if (name != "message" && name != "localizedMessage") return false
+            val receiver = receiverExpression as? KtNameReferenceExpression ?: return false
+            return bindingContext[BindingContext.REFERENCE_TARGET, receiver] == caught
+        }
+
+        return (this is KtQualifiedExpression && matches()) ||
+            collectDescendantsOfType<KtQualifiedExpression>().any { it.matches() }
+    }
+}

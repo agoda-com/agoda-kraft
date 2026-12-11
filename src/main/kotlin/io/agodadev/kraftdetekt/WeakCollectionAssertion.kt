@@ -1,0 +1,159 @@
+package io.agodadev.kraftdetekt
+
+import io.gitlab.arturbosch.detekt.api.CodeSmell
+import io.gitlab.arturbosch.detekt.api.Config
+import io.gitlab.arturbosch.detekt.api.Debt
+import io.gitlab.arturbosch.detekt.api.Entity
+import io.gitlab.arturbosch.detekt.api.Issue
+import io.gitlab.arturbosch.detekt.api.Rule
+import io.gitlab.arturbosch.detekt.api.Severity
+import io.gitlab.arturbosch.detekt.api.internal.RequiresTypeResolution
+import org.jetbrains.kotlin.KtNodeTypes
+import org.jetbrains.kotlin.com.intellij.psi.tree.IElementType
+import org.jetbrains.kotlin.lexer.KtTokens
+import org.jetbrains.kotlin.psi.KtBinaryExpression
+import org.jetbrains.kotlin.psi.KtCallExpression
+import org.jetbrains.kotlin.psi.KtConstantExpression
+import org.jetbrains.kotlin.psi.KtDotQualifiedExpression
+import org.jetbrains.kotlin.psi.KtExpression
+import org.jetbrains.kotlin.psi.KtNameReferenceExpression
+import org.jetbrains.kotlin.psi.KtPsiUtil
+import org.jetbrains.kotlin.resolve.BindingContext
+import org.jetbrains.kotlin.resolve.calls.util.getResolvedCall
+import org.jetbrains.kotlin.resolve.descriptorUtil.fqNameSafe
+import org.jetbrains.kotlin.types.KotlinType
+import org.jetbrains.kotlin.types.typeUtil.supertypes
+
+@RequiresTypeResolution
+class WeakCollectionAssertion(config: Config) : Rule(config) {
+    override val issue = Issue(
+        javaClass.simpleName,
+        Severity.Style,
+        "Assert the exact content of a collection instead of only whether it is empty or contains a fragment.",
+        Debt.FIVE_MINS,
+    )
+
+    override fun visitCallExpression(expression: KtCallExpression) {
+        super.visitCallExpression(expression)
+        val callee = expression.getResolvedCall(bindingContext)?.resultingDescriptor?.fqNameSafe?.asString()
+        if (callee !in ASSERTIONS) return
+
+        val advice = expression.valueArguments
+            .mapNotNull { it.getArgumentExpression() }
+            .firstNotNullOfOrNull { it.weakCheckAdvice() } ?: return
+        report(CodeSmell(issue, Entity.from(expression), advice))
+    }
+
+    private fun KtExpression.weakCheckAdvice(): String? {
+        val expression = KtPsiUtil.deparenthesize(this) ?: return null
+        return when (expression) {
+            is KtDotQualifiedExpression -> expression.emptinessAdvice() ?: expression.joinedTextAdvice()
+            is KtBinaryExpression -> expression.sizeAdvice()
+            else -> null
+        }
+    }
+
+    private fun KtDotQualifiedExpression.emptinessAdvice(): String? {
+        val call = selectorExpression as? KtCallExpression ?: return null
+        if (call.valueArguments.isNotEmpty() || call.lambdaArguments.isNotEmpty()) return null
+        val name = (call.calleeExpression as? KtNameReferenceExpression)?.getReferencedName()
+        if (name != "isNotEmpty" && name != "isEmpty") return null
+        if (call.getResolvedCall(bindingContext) == null || !receiverExpression.isCollectionLike()) return null
+        return if (name == "isNotEmpty") NON_EMPTY_ADVICE else EMPTY_ADVICE
+    }
+
+    private fun KtBinaryExpression.sizeAdvice(): String? {
+        val leftValue = left?.intLiteral()
+        val rightValue = right?.intLiteral()
+        val token = operationToken
+        val (size, number, comparison) = when {
+            leftValue == null && rightValue != null -> Triple(left, rightValue, token)
+            leftValue != null && rightValue == null -> Triple(right, leftValue, token.mirrored())
+            else -> return null
+        }
+        val sizeAccess = KtPsiUtil.deparenthesize(size) as? KtDotQualifiedExpression ?: return null
+        val property = sizeAccess.selectorExpression as? KtNameReferenceExpression ?: return null
+        if (property.getReferencedName() != "size") return null
+        if (property.getResolvedCall(bindingContext) == null || !sizeAccess.receiverExpression.isCollectionLike()) {
+            return null
+        }
+        return when {
+            (comparison == KtTokens.GT && number == 0) ||
+                (comparison == KtTokens.GTEQ && number == 1) ||
+                (comparison == KtTokens.EXCLEQ && number == 0) -> NON_EMPTY_ADVICE
+            comparison == KtTokens.EQEQ && number == 0 -> EMPTY_ADVICE
+            else -> null
+        }
+    }
+
+    private fun KtDotQualifiedExpression.joinedTextAdvice(): String? {
+        val contains = selectorExpression as? KtCallExpression ?: return null
+        if ((contains.calleeExpression as? KtNameReferenceExpression)?.getReferencedName() != "contains") return null
+        if (contains.getResolvedCall(bindingContext)?.resultingDescriptor?.fqNameSafe?.asString() != "kotlin.text.contains") {
+            return null
+        }
+        val joined = KtPsiUtil.deparenthesize(receiverExpression) as? KtDotQualifiedExpression ?: return null
+        val join = joined.selectorExpression as? KtCallExpression ?: return null
+        if (join.getResolvedCall(bindingContext)?.resultingDescriptor?.fqNameSafe?.asString() != "kotlin.collections.joinToString") {
+            return null
+        }
+        return JOINED_ADVICE
+    }
+
+    private fun KtExpression.isCollectionLike(): Boolean {
+        val type = bindingContext.getType(this) ?: return false
+        return (listOf(type) + type.supertypes()).any { it.isCollectionType() }
+    }
+
+    private fun KotlinType.isCollectionType(): Boolean =
+        constructor.declarationDescriptor?.fqNameSafe?.asString() in COLLECTION_TYPES
+
+    private fun KtExpression.intLiteral(): Int? =
+        ((KtPsiUtil.deparenthesize(this) as? KtConstantExpression)?.takeIf { it.node.elementType == KtNodeTypes.INTEGER_CONSTANT })
+            ?.text?.toIntOrNull()
+
+    private fun IElementType.mirrored() = when (this) {
+        KtTokens.LT -> KtTokens.GT
+        KtTokens.GT -> KtTokens.LT
+        KtTokens.LTEQ -> KtTokens.GTEQ
+        KtTokens.GTEQ -> KtTokens.LTEQ
+        else -> this
+    }
+
+    private companion object {
+        val ASSERTIONS = setOf(
+            "org.junit.jupiter.api.Assertions.assertTrue",
+            "org.junit.jupiter.api.Assertions.assertFalse",
+            "kotlin.test.assertTrue",
+            "kotlin.test.assertFalse",
+            "org.junit.Assert.assertTrue",
+            "org.junit.Assert.assertFalse",
+        )
+
+        val COLLECTION_TYPES = setOf(
+            "kotlin.collections.Collection",
+            "kotlin.collections.Map",
+            "kotlin.collections.Iterable",
+            "kotlin.sequences.Sequence",
+            "kotlin.Array",
+            "kotlin.BooleanArray",
+            "kotlin.ByteArray",
+            "kotlin.CharArray",
+            "kotlin.DoubleArray",
+            "kotlin.FloatArray",
+            "kotlin.IntArray",
+            "kotlin.LongArray",
+            "kotlin.ShortArray",
+        )
+
+        const val NON_EMPTY_ADVICE =
+            "Checking only that the collection is not empty is a weak assertion. " +
+                "Assert its exact content with assertEquals or assertContentEquals."
+        const val EMPTY_ADVICE =
+            "Checking only whether the collection is empty hides its content on failure. " +
+                "Assert its exact content with assertEquals or assertContentEquals."
+        const val JOINED_ADVICE =
+            "Searching a joinToString result for a fragment is a weak assertion. " +
+                "Assert the exact content with assertEquals or assertContentEquals."
+    }
+}

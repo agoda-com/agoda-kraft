@@ -4,42 +4,114 @@ Welcome to Agoda Kraft, where we kraftily craft Kotlin code quality tools! ðŸ› ï
 
 ## What is Agoda Kraft?
 
-Agoda Kraft is a collection of opinionated Kotlin code quality tools, born from Agoda's experience working with Kotlin at scale. It includes custom rules for both Ktlint and Detekt, ensuring your codebase stays as robust as a fortress.
+Agoda Kraft provides custom [Detekt](https://detekt.dev/) rules for Kotlin. Keep ktlint separate for formatting; Kraft does not register a ktlint ruleset.
 
-## Features
+## Rules
 
-- Custom Ktlint rules to keep your code style consistent
-- Detekt rules that detect code smells
-- Battle-tested at Agoda, because what doesn't break production makes the code stronger
+- [`IgnoredReturnValueRule` (AG001)](doc/AG001.md): legacy opt-in check for discarded function results. For new consumers, start with Detekt's built-in `IgnoredReturnValue`; enabling both can report the same call.
+- [`ManualExceptionAssertion` (AG002)](doc/AG002.md): opt-in check for a manual `try`/`catch` exception assertion in tests.
+- [`RedundantTypeQualification` (AG003)](doc/AG003.md): opt-in check for package qualifiers on already-imported types in top-level signatures.
+- [`LogCaughtExceptionWithCause` (AG004)](doc/AG004.md): opt-in check for SLF4J warnings and errors that log a caught exception's message without passing a throwable.
+- [`NoTupleReturnInPublicApi` (AG005)](doc/AG005.md): opt-in check for `Pair` and `Triple` return types in selected public APIs.
+- [`WeakCollectionAssertion` (AG006)](doc/AG006.md): opt-in check for test assertions that only check a collection is empty or non-empty, or contains a fragment of its joined text.
+- [`InterpolatedLogMessage` (AG007)](doc/AG007.md): opt-in check for SLF4J messages built with string templates or concatenation instead of `{}` placeholders.
+- [`ManualSemaphoreHandling` (AG008)](doc/AG008.md): opt-in check for `Semaphore.acquire()` with a manual `try`/`finally` `release()` instead of `withPermit`.
+- [`DecimalToDoubleToString` (AG009)](doc/AG009.md): opt-in check for `BigDecimal.toDouble().toString()` (and `toFloat()`).
+- [`WholeValueAssertion` (AG010)](doc/AG010.md): opt-in check for tests that assert several fields of one value instead of the whole value.
+- [`LookupInLoop` (AG011)](doc/AG011.md): heuristic opt-in check for linear lookups on an outer collection inside a loop.
+- [`RepositoryCallInLoop` (AG012)](doc/AG012.md): heuristic opt-in check for repository/client calls made once per loop iteration.
+- [`ParallelMapForInMemoryWork` (AG013)](doc/AG013.md): opt-in check for configured parallel-map helpers whose lambda does only in-memory work.
+- [`NullableCollectionType` (AG014)](doc/AG014.md): heuristic opt-in check for nullable standard collection types in signatures and properties.
+- [`TrivialForwardingHelper` (AG015)](doc/AG015.md): heuristic opt-in check for private helpers that only forward their parameters to one call.
+- [`RedundantReturnVariable` (AG016)](doc/AG016.md): opt-in check for a local `val` that is returned immediately.
+- [`CommentedOutCode` (AG017)](doc/AG017.md): heuristic opt-in check for commented-out Kotlin code.
+- [`HardcodedOperationalValue` (AG018)](doc/AG018.md): heuristic opt-in check for hardcoded URLs and named timeout/retry-style integer arguments.
+- [`RepeatedParameterGroup` (AG019)](doc/AG019.md): heuristic opt-in check for the same group of parameters repeated across functions in a file.
+- [`PrivateFileLocalExtension` (AG020)](doc/AG020.md): heuristic opt-in check for a private top-level extension used once in its file.
+
+Rules marked heuristic cannot see the whole program (sizes, intent, other files), so expect some false positives and false negatives. Run them in a non-blocking mode first and review the findings before enforcing them. Each rule's document lists what it deliberately does not flag.
 
 ## Getting Started
 
 ### Prerequisites
 
-- JDK 17 or higher
-- Gradle 7.4 or higher
-- An undying love for clean code (or at least a strong tolerance for it)
+- **Build Kraft:** JDK 17 and the Gradle 8.12.1 wrapper. Kraft compiles with Kotlin 2.0.21 to match the Detekt 1.23.8 compiler and API.
+- **Run Kraft:** Detekt **1.23.8**. The Kotlin version used to compile the analyzed service is separate from Detekt's internal compiler. The generated service compatibility check used Kotlin **2.3.20**, Gradle **9.6.1**, and JDK **21**. This does not imply Detekt 1.x supports every Kotlin 2.3 language feature.
 
 ### Installation
 
-Add the following to your project's `build.gradle.kts`:
+Apply the [Detekt 1.23.8 Gradle plugin](https://detekt.dev/docs/1.23.8/gettingstarted/gradle/) to the JVM project and add Kraft to its `detektPlugins` configuration. If your build conventions already supply Detekt, apply it without redeclaring a plugin version.
 
 ```kotlin
 dependencies {
-    detektPlugins("io.agodadev:agoda-kraft:0.1.X")
+    detektPlugins("io.agodadev:agoda-kraft:<published-version>")
 }
 ```
 
-[Type Resolution](https://detekt.dev/docs/gettingstarted/type-resolution/) needs to be enabled for some of these rules to work.
+Enable the rules you want in the YAML file your Detekt extension loads:
 
-As noted in docs about JVM/Gradle projects:
+```yaml
+agoda-kraft:
+  active: true
+  IgnoredReturnValueRule:
+    active: false
+  ManualExceptionAssertion:
+    active: true
+    includes: ['**/src/test/**']
+  RedundantTypeQualification:
+    active: true
+  LogCaughtExceptionWithCause:
+    active: false  # Opt in after reviewing the logging policy.
+  NoTupleReturnInPublicApi:
+    active: false  # Opt in after replacing the package name below.
+    packages: ['com.example.api']
+    includes: ['**/src/main/**']
+    excludes: ['**/build/**', '**/generated/**']
+  # AG006-AG020 are inactive until you set `active: true`; settings shown are the defaults.
+  WeakCollectionAssertion:
+    active: false
+    includes: ['**/src/test/**']
+  InterpolatedLogMessage:
+    active: false
+  ManualSemaphoreHandling:
+    active: false
+  DecimalToDoubleToString:
+    active: false
+  WholeValueAssertion:
+    active: false
+    includes: ['**/src/test/**']
+    minFieldAssertions: 2
+  LookupInLoop:
+    active: false
+  RepositoryCallInLoop:
+    active: false
+    typePatterns: ['.*Repository', '.*Dao', '.*Client', '.*Gateway']
+  ParallelMapForInMemoryWork:
+    active: false
+    functionNames: ['parallelMap', 'pmap']
+  NullableCollectionType:
+    active: false
+    allowedAnnotations: []
+  TrivialForwardingHelper:
+    active: false
+  RedundantReturnVariable:
+    active: false
+  CommentedOutCode:
+    active: false
+    minLines: 1
+  HardcodedOperationalValue:
+    active: false
+    includes: ['**/src/main/**']
+    allowedHosts: []
+  RepeatedParameterGroup:
+    active: false
+    minParameters: 3
+    minOccurrences: 2
+  PrivateFileLocalExtension:
+    active: false
+```
 
-- detekt - Runs detekt `WITHOUT` type resolution
-- detektMain - Runs detekt with type resolution on the `main` source set
-- detektTest - Runs detekt with type resolution on the `test` source set
-
-So the best way to run these is to run two Gradle jobs in CI, one for test and one for main. This will 
-also allow you to parallelize in CI, which is not necessarily a bad thing.
+Run `./gradlew detektMain detektTest` for [type-resolved analysis](https://detekt.dev/docs/1.23.8/gettingstarted/type-resolution/). The plain `detekt` task does not resolve types. Add matching include patterns if you also run the rule on custom test source sets.
 
 ### Installation (Optional for IntelliJ)
 
@@ -78,10 +150,6 @@ there are problems from the IDE itself, instead of waiting for a CLI or CI run.
 
 Note: Detekt rules that work with Type Resolution do not work in the IDE, only in CLI, RE: [this issue](https://github.com/detekt/detekt-intellij-plugin/issues/499)
 
-### Usage
-
-Configure Ktlint and Detekt in your project to use Agoda Kraft rules. Don't worry, they don't bite.
-
 ## Development Setup
 
 1. Clone the repository:
@@ -105,6 +173,11 @@ What's that? You prefer VS Code? Well, we suppose you could use it, but let's ju
 ```bash
 ./gradlew test
 ```
+
+To verify a local artifact without an external release, run
+`./gradlew -Pversion=0.1.44-SNAPSHOT publish`. Add `build/staging-deploy` from this
+checkout as a Maven repository in the consumer, and use
+`io.agodadev:agoda-kraft:0.1.44-SNAPSHOT` as its `detektPlugins` coordinate.
 
 ## Contributing
 
