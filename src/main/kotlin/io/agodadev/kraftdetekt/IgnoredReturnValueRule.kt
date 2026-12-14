@@ -7,7 +7,9 @@ import org.jetbrains.kotlin.resolve.calls.util.getResolvedCall
 import org.jetbrains.kotlin.types.typeUtil.isNothing
 import org.jetbrains.kotlin.types.typeUtil.isUnit
 
-const val IGNORED_RETURN_VALUE: String = "AG001: The return value of this function call is ignored. see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG001.md"
+private const val IGNORED_RETURN_VALUE_TEXT = "The return value of this function call is ignored."
+
+const val IGNORED_RETURN_VALUE: String = "AG001: $IGNORED_RETURN_VALUE_TEXT see $RULE_GUIDE_BASE_URL/AG001.md"
 
 class IgnoredReturnValueRule(config: Config) : Rule(config) {
     override val issue = Issue(
@@ -67,7 +69,7 @@ class IgnoredReturnValueRule(config: Config) : Rule(config) {
         report(CodeSmell(
             issue,
             Entity.from(expression),
-            IGNORED_RETURN_VALUE
+            IGNORED_RETURN_VALUE_TEXT.withRuleGuide("AG001")
         ))
     }
 }
