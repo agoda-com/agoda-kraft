@@ -19,6 +19,8 @@ import org.jetbrains.kotlin.resolve.BindingContext
 import org.jetbrains.kotlin.resolve.calls.util.getResolvedCall
 import org.jetbrains.kotlin.resolve.descriptorUtil.fqNameSafe
 
+private const val EAGER_LOG_FORMATTING = "This SLF4J %s call builds its message before checking whether the log level is enabled. Use '{}' placeholders and pass the values as separate arguments so SLF4J can skip formatting disabled logs."
+
 @RequiresTypeResolution
 class InterpolatedLogMessage(config: Config) : Rule(config) {
     override val issue = Issue(
@@ -42,7 +44,7 @@ class InterpolatedLogMessage(config: Config) : Rule(config) {
             ?.getOrNull(messageIndex)?.arguments?.singleOrNull()?.getArgumentExpression() ?: return
         if (!message.isBuiltAtRuntime()) return
 
-        val advice = "This SLF4J $level call builds its message before checking whether the log level is enabled. Use '{}' placeholders and pass the values as separate arguments so SLF4J can skip formatting disabled logs."
+        val advice = EAGER_LOG_FORMATTING.format(level)
         report(CodeSmell(issue, Entity.from(expression), advice.withRuleGuide("AG007")))
     }
 

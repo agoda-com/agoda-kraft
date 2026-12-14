@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.psi.KtValueArgument
 import org.jetbrains.kotlin.psi.psiUtil.getStrictParentOfType
 
 private const val HARDCODED_URL = "This hardcoded URL ties the endpoint to the code. Read it from configuration so deployments can change the endpoint without changing code."
+private const val HARDCODED_NAMED_ARGUMENT = "Named argument '%s' hardcodes %s. Read it from configuration so the setting can be tuned without changing code."
 
 /**
  * Reports URL string literals and integer literals passed as operational named arguments (timeouts, retries and
@@ -72,7 +73,7 @@ class HardcodedOperationalValue(config: Config) : Rule(config) {
         val value = parse(literal.text) ?: return
         if (value == 0L || value == 1L) return
         if (argument.getStrictParentOfType<KtAnnotationEntry>() != null) return
-        val message = "Named argument '$name' hardcodes ${literal.text}. Read it from configuration so the setting can be tuned without changing code."
+        val message = HARDCODED_NAMED_ARGUMENT.format(name, literal.text)
         report(CodeSmell(issue, Entity.from(literal), message.withRuleGuide("AG018")))
     }
 

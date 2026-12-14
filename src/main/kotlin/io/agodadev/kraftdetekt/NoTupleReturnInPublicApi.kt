@@ -17,6 +17,8 @@ import org.jetbrains.kotlin.psi.KtNamedFunction
 import org.jetbrains.kotlin.resolve.BindingContext
 import org.jetbrains.kotlin.resolve.descriptorUtil.fqNameSafe
 
+private const val PUBLIC_TUPLE_RETURN = "Public function '%s' returns %s, so callers must infer what each position means. Return a named type with descriptive properties, such as a data class."
+
 @RequiresTypeResolution
 class NoTupleReturnInPublicApi(config: Config) : Rule(config) {
     override val issue = Issue(
@@ -46,7 +48,7 @@ class NoTupleReturnInPublicApi(config: Config) : Rule(config) {
         val typeName = type.fqNameSafe.asString()
         if (typeName != "kotlin.Pair" && typeName != "kotlin.Triple") return
 
-        val message = "Public function '${function.name}' returns ${type.name}, so callers must infer what each position means. Return a named type with descriptive properties, such as a data class."
+        val message = PUBLIC_TUPLE_RETURN.format(function.name, type.name)
         report(CodeSmell(issue, Entity.from(returnType), message.withRuleGuide("AG005")))
     }
 }

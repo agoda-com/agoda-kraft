@@ -16,6 +16,8 @@ import org.jetbrains.kotlin.resolve.BindingContext
 import org.jetbrains.kotlin.resolve.calls.util.getResolvedCall
 import org.jetbrains.kotlin.resolve.descriptorUtil.fqNameSafe
 
+private const val DECIMAL_PRECISION_LOSS = "Calling %s() on a BigDecimal before toString() can round the value, so the resulting text may differ from the original decimal. Use toPlainString() or format the BigDecimal directly."
+
 @RequiresTypeResolution
 class DecimalToDoubleToString(config: Config) : Rule(config) {
     override val issue = Issue(
@@ -43,7 +45,7 @@ class DecimalToDoubleToString(config: Config) : Rule(config) {
             ?.constructor?.declarationDescriptor?.fqNameSafe?.asString()
         if (decimal != "java.math.BigDecimal") return
 
-        val message = "Calling $conversionName() on a BigDecimal before toString() can round the value, so the resulting text may differ from the original decimal. Use toPlainString() or format the BigDecimal directly."
+        val message = DECIMAL_PRECISION_LOSS.format(conversionName)
         report(CodeSmell(issue, Entity.from(expression), message.withRuleGuide("AG009")))
     }
 

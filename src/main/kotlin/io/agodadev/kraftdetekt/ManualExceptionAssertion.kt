@@ -19,6 +19,8 @@ import org.jetbrains.kotlin.resolve.calls.util.getResolvedCall
 import org.jetbrains.kotlin.resolve.descriptorUtil.fqNameSafe
 import org.jetbrains.kotlin.types.typeUtil.supertypes
 
+private const val MANUAL_EXCEPTION_ASSERTION = "This test uses try/catch and fail() to check for an exception, which mixes the tested call with the assertion's control flow. Use %s to show exactly which call must throw and which exception is expected, then assert details on the returned exception."
+
 @RequiresTypeResolution
 class ManualExceptionAssertion(config: Config) : Rule(config) {
     override val issue = Issue(
@@ -49,7 +51,7 @@ class ManualExceptionAssertion(config: Config) : Rule(config) {
         if (assertions.isEmpty() || assertions.any { it.resolvedName()?.startsWith("${framework}assert") != true }) return
 
         val helper = if (framework == "kotlin.test.") "assertFailsWith" else "assertThrows"
-        val message = "This test uses try/catch and fail() to check for an exception, which mixes the tested call with the assertion's control flow. Use $helper to show exactly which call must throw and which exception is expected, then assert details on the returned exception."
+        val message = MANUAL_EXCEPTION_ASSERTION.format(helper)
         report(CodeSmell(issue, Entity.from(expression), message.withRuleGuide("AG002")))
     }
 

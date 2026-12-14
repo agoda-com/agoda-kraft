@@ -25,6 +25,8 @@ import org.jetbrains.kotlin.incremental.components.NoLookupLocation
 import org.jetbrains.kotlin.psi.psiUtil.collectDescendantsOfType
 import org.jetbrains.kotlin.resolve.calls.util.getResolvedCall
 
+private const val TRIVIAL_FORWARDING_HELPER = "'%s' only forwards its parameters to '%s', so readers must follow an extra call to see what runs. Consider calling '%s' directly, or remove '%s' if unused."
+
 @RequiresTypeResolution
 class TrivialForwardingHelper(config: Config) : Rule(config) {
     override val issue = Issue(
@@ -60,7 +62,7 @@ class TrivialForwardingHelper(config: Config) : Rule(config) {
             .count { it.getReferencedName() == name && !PsiTreeUtil.isAncestor(function, it, true) }
         if (references > 1) return
 
-        val message = "'$name' only forwards its parameters to '$callee', so readers must follow an extra call to see what runs. Consider calling '$callee' directly, or remove '$name' if unused."
+        val message = TRIVIAL_FORWARDING_HELPER.format(name, callee, callee, name)
         report(CodeSmell(issue, Entity.from(function), message.withRuleGuide("AG015")))
     }
 

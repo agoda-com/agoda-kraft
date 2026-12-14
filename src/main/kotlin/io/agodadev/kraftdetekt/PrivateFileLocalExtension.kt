@@ -13,6 +13,8 @@ import org.jetbrains.kotlin.psi.KtNameReferenceExpression
 import org.jetbrains.kotlin.psi.KtNamedFunction
 import org.jetbrains.kotlin.psi.psiUtil.collectDescendantsOfType
 
+private const val SINGLE_USE_PRIVATE_EXTENSION = "Private extension '%s' has one reference in this file. Extension syntax can make the call look like part of the receiver's API even though it is file-local. Consider a regular helper or inline the code if that makes the call easier to follow."
+
 /**
  * Reports a top-level private extension function that is referenced from exactly one place in its file.
  *
@@ -37,7 +39,7 @@ class PrivateFileLocalExtension(config: Config) : Rule(config) {
             // Calls from the function's own body (recursion) do not make it shared.
             val count = references.count { it.getReferencedName() == name && !function.textRange.contains(it.textRange) }
             if (count != 1) continue
-            val message = "Private extension '$name' has one reference in this file. Extension syntax can make the call look like part of the receiver's API even though it is file-local. Consider a regular helper or inline the code if that makes the call easier to follow."
+            val message = SINGLE_USE_PRIVATE_EXTENSION.format(name)
             report(CodeSmell(issue, Entity.from(function.nameIdentifier ?: function), message.withRuleGuide("AG020")))
         }
     }

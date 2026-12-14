@@ -19,6 +19,8 @@ import org.jetbrains.kotlin.psi.KtTypeReference
 import org.jetbrains.kotlin.resolve.BindingContext
 import org.jetbrains.kotlin.resolve.descriptorUtil.fqNameSafe
 
+private const val NULLABLE_COLLECTION_TYPE = "%s is a nullable %s, so callers may have to handle both null and empty. Use a non-null collection and represent no elements with an empty value unless 'not provided' and 'empty' mean different things."
+
 @RequiresTypeResolution
 class NullableCollectionType(config: Config) : Rule(config) {
     override val issue = Issue(
@@ -72,7 +74,7 @@ class NullableCollectionType(config: Config) : Rule(config) {
         if (!type.isMarkedNullable) return
         val name = type.constructor.declarationDescriptor?.fqNameSafe?.asString() ?: return
         if (name !in STANDARD_COLLECTIONS) return
-        val message = "$subject is a nullable ${name.substringAfterLast('.')}, so callers may have to handle both null and empty. Use a non-null collection and represent no elements with an empty value unless 'not provided' and 'empty' mean different things."
+        val message = NULLABLE_COLLECTION_TYPE.format(subject, name.substringAfterLast('.'))
         report(CodeSmell(issue, Entity.from(typeReference), message.withRuleGuide("AG014")))
     }
 

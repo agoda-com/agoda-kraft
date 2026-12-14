@@ -31,6 +31,8 @@ import org.jetbrains.kotlin.resolve.descriptorUtil.fqNameSafe
 import org.jetbrains.kotlin.types.KotlinType
 import org.jetbrains.kotlin.types.typeUtil.supertypes
 
+private const val SEPARATE_FIELD_ASSERTIONS = "This test checks %s properties of '%s' separately, so a failure shows only the first mismatch. Compare it with an expected object using assertEquals to see both whole values."
+
 @RequiresTypeResolution
 class WholeValueAssertion(config: Config) : Rule(config) {
     override val issue = Issue(
@@ -59,7 +61,7 @@ class WholeValueAssertion(config: Config) : Rule(config) {
             reportedTargets += checked
             val first = fieldAssertions.first().second
             val fieldCount = fieldAssertions.distinctBy { it.first }.size
-            val message = "This test checks $fieldCount properties of '${checked.name}' separately, so a failure shows only the first mismatch. Compare it with an expected object using assertEquals to see both whole values."
+            val message = SEPARATE_FIELD_ASSERTIONS.format(fieldCount, checked.name)
             report(CodeSmell(issue, Entity.from(first), message.withRuleGuide("AG010")))
         }
     }

@@ -22,6 +22,8 @@ import org.jetbrains.kotlin.psi.psiUtil.getNonStrictParentOfType
 import org.jetbrains.kotlin.resolve.BindingContext
 import org.jetbrains.kotlin.resolve.descriptorUtil.fqNameSafe
 
+private const val REDUNDANT_TYPE_QUALIFICATION = "This signature qualifies '%s' with its package even though the type is already imported. Use the short name to keep the signature readable without changing the type."
+
 @RequiresTypeResolution
 class RedundantTypeQualification(config: Config) : Rule(config) {
     override val issue = Issue(
@@ -45,7 +47,7 @@ class RedundantTypeQualification(config: Config) : Rule(config) {
             .singleOrNull { !it.isAllUnder && it.importedName == shortName } ?: return
         if (explicitImport.hasAlias() || explicitImport.fqName != target.fqNameSafe) return
 
-        val message = "This signature qualifies '${reference.text}' with its package even though the type is already imported. Use the short name to keep the signature readable without changing the type."
+        val message = REDUNDANT_TYPE_QUALIFICATION.format(reference.text)
         report(CodeSmell(issue, Entity.from(type), message.withRuleGuide("AG003")))
     }
 

@@ -39,6 +39,8 @@ import org.jetbrains.kotlin.types.KotlinType
 import org.jetbrains.kotlin.types.typeUtil.makeNotNullable
 import org.jetbrains.kotlin.types.typeUtil.supertypes
 
+private const val LINEAR_LOOKUP_IN_LOOP = "Linear lookup '%s' can scan '%s' on each loop iteration, so the work grows with both collection sizes. Consider building a Set for membership checks or a Map for key-based lookups before the loop."
+
 @RequiresTypeResolution
 class LookupInLoop(config: Config) : Rule(config) {
     override val issue = Issue(
@@ -92,7 +94,7 @@ class LookupInLoop(config: Config) : Rule(config) {
         if (declaration.isSmallLiteral()) return
         if (target.isVar && scope.isAssigned(target)) return
 
-        val message = "Linear lookup '$description' can scan '${reference.getReferencedName()}' on each loop iteration, so the work grows with both collection sizes. Consider building a Set for membership checks or a Map for key-based lookups before the loop."
+        val message = LINEAR_LOOKUP_IN_LOOP.format(description, reference.getReferencedName())
         report(CodeSmell(issue, Entity.from(lookup), message.withRuleGuide("AG011")))
     }
 

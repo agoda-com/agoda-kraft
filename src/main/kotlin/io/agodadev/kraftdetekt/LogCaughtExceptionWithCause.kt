@@ -23,6 +23,8 @@ import org.jetbrains.kotlin.types.checker.KotlinTypeChecker
 import org.jetbrains.kotlin.types.typeUtil.builtIns
 import org.jetbrains.kotlin.types.typeUtil.makeNotNullable
 
+private const val CAUGHT_EXCEPTION_WITHOUT_THROWABLE = "This SLF4J %s call logs the message from '%s' without a throwable as the final argument, so the log won't show where the exception was thrown. Pass '%s' as the final argument to include its stack trace."
+
 @RequiresTypeResolution
 class LogCaughtExceptionWithCause(config: Config) : Rule(config) {
     override val issue = Issue(
@@ -51,7 +53,7 @@ class LogCaughtExceptionWithCause(config: Config) : Rule(config) {
 
         val level = callee.substringAfterLast('.')
         val name = catchParameter.name
-        val message = "This SLF4J $level call logs the message from '$name' without a throwable as the final argument, so the log won't show where the exception was thrown. Pass '$name' as the final argument to include its stack trace."
+        val message = CAUGHT_EXCEPTION_WITHOUT_THROWABLE.format(level, name, name)
         report(CodeSmell(issue, Entity.from(expression), message.withRuleGuide("AG004")))
     }
 

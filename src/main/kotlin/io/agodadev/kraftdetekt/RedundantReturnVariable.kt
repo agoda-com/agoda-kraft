@@ -23,6 +23,8 @@ import org.jetbrains.kotlin.psi.KtWhenExpression
 import org.jetbrains.kotlin.psi.psiUtil.collectDescendantsOfType
 import org.jetbrains.kotlin.psi.psiUtil.getParentOfType
 
+private const val REDUNDANT_RETURN_VARIABLE = "'%s' is used only as the result, so the temporary adds a step between the expression and the returned value. Use the initializer directly if the name does not clarify the result."
+
 class RedundantReturnVariable(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
@@ -54,7 +56,7 @@ class RedundantReturnVariable(config: Config) : Rule(config) {
             .count { it.getReferencedName() == name }
         if (references != 1) return
 
-        val message = "'$name' is used only as the result, so the temporary adds a step between the expression and the returned value. Use the initializer directly if the name does not clarify the result."
+        val message = REDUNDANT_RETURN_VARIABLE.format(name)
         report(CodeSmell(issue, Entity.from(declaration), message.withRuleGuide("AG016")))
     }
 

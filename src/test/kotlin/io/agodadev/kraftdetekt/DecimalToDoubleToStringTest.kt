@@ -24,6 +24,11 @@ class DecimalToDoubleToStringTest {
         assertThat(findings).hasSize(4)
         assertThat(findings.map { it.entity.location.source.line }).containsExactly(4, 5, 6, 7)
         assertThat(findings.first().issue.id).isEqualTo("DecimalToDoubleToString")
+        assertThat(findings.map { it.message }).containsExactlyElementsOf(
+            listOf("toDouble", "toFloat", "toDouble", "toDouble").map { conversion ->
+                "AG009: Calling $conversion() on a BigDecimal before toString() can round the value, so the resulting text may differ from the original decimal. Use toPlainString() or format the BigDecimal directly. see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG009.md"
+            },
+        )
     }
 
     @Test

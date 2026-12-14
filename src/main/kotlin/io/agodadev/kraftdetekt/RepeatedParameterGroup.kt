@@ -14,6 +14,8 @@ import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.KtNamedFunction
 import org.jetbrains.kotlin.psi.psiUtil.collectDescendantsOfType
 
+private const val REPEATED_PARAMETER_GROUP = "Parameters (%s) are also declared by '%s', so changes to the group may need updates in several signatures. If they represent one concept, group them into a named data class."
+
 class RepeatedParameterGroup(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
@@ -60,7 +62,7 @@ class RepeatedParameterGroup(config: Config) : Rule(config) {
             }
             val origin = first ?: continue
             val names = covered.map { signature.function.valueParameters[it].name }
-            val message = "Parameters (${names.joinToString()}) are also declared by '${origin.function.name}', so changes to the group may need updates in several signatures. If they represent one concept, group them into a named data class."
+            val message = REPEATED_PARAMETER_GROUP.format(names.joinToString(), origin.function.name)
             report(
                 CodeSmell(
                     issue,

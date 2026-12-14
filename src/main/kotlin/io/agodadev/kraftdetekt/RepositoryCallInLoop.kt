@@ -36,6 +36,8 @@ import org.jetbrains.kotlin.types.KotlinType
 import org.jetbrains.kotlin.types.typeUtil.makeNotNullable
 import org.jetbrains.kotlin.types.typeUtil.supertypes
 
+private const val REPOSITORY_CALL_IN_LOOP = "Call to '%s' on '%s' uses a loop value and can trigger a separate database or network round trip per item. Use a batch call for the collection if the API supports it."
+
 @RequiresTypeResolution
 class RepositoryCallInLoop(config: Config) : Rule(config) {
     override val issue = Issue(
@@ -70,7 +72,7 @@ class RepositoryCallInLoop(config: Config) : Rule(config) {
         if (expression.valueArguments.none { it.getArgumentExpression()?.references(loopVariables) == true }) return
 
         val callee = expression.calleeExpression?.text ?: return
-        val message = "Call to '$callee' on '${typeName.name.asString()}' uses a loop value and can trigger a separate database or network round trip per item. Use a batch call for the collection if the API supports it."
+        val message = REPOSITORY_CALL_IN_LOOP.format(callee, typeName.name.asString())
         report(CodeSmell(issue, Entity.from(qualified), message.withRuleGuide("AG012")))
     }
 
