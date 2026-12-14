@@ -52,7 +52,7 @@ class CommentedOutCode(config: Config) : Rule(config) {
             if (lines.size < minLines || !isCommentedOutCode(file, lines)) continue
             val message = "This comment looks like disabled Kotlin code, which can drift out of date because " +
                 "it is not compiled or tested. Remove it if obsolete and use version control to recover it if needed."
-            report(CodeSmell(issue, Entity.from(run.first()), message))
+            report(CodeSmell(issue, Entity.from(run.first()), message.withRuleGuide("AG017")))
         }
     }
 

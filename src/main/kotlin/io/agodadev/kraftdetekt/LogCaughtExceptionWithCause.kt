@@ -54,7 +54,7 @@ class LogCaughtExceptionWithCause(config: Config) : Rule(config) {
         val message = "This SLF4J $level call logs the message from '$name' without a throwable as the final argument, " +
             "so the log won't show where the exception was thrown. Pass '$name' as the final argument " +
             "to include its stack trace."
-        report(CodeSmell(issue, Entity.from(expression), message))
+        report(CodeSmell(issue, Entity.from(expression), message.withRuleGuide("AG004")))
     }
 
     private fun KtExpression.referencesCaughtMessage(caught: VariableDescriptor): Boolean {

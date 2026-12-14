@@ -52,7 +52,7 @@ class ManualExceptionAssertion(config: Config) : Rule(config) {
         val message = "This test uses try/catch and fail() to check for an exception, which mixes the tested call " +
             "with the assertion's control flow. Use $helper to show exactly which call must throw and which " +
             "exception is expected, then assert details on the returned exception."
-        report(CodeSmell(issue, Entity.from(expression), message))
+        report(CodeSmell(issue, Entity.from(expression), message.withRuleGuide("AG002")))
     }
 
     private fun KtExpression.resolvedName(): String? =

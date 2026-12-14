@@ -28,6 +28,7 @@ class LogCaughtExceptionWithCauseTest {
         assertThat(findings.map { it.entity.location.source.line }).containsExactly(8, 9, 10)
         assertThat(findings[0].message)
             .contains("SLF4J error", "'error'", "where the exception was thrown", "final argument", "stack trace")
+            .endsWith("See: https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG004.md")
         assertThat(findings[1].message).contains("SLF4J warn", "'error'")
     }
 

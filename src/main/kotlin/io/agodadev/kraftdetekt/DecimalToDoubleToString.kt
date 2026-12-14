@@ -45,7 +45,7 @@ class DecimalToDoubleToString(config: Config) : Rule(config) {
 
         val message = "Calling $conversionName() on a BigDecimal before toString() can round the value, so the " +
             "resulting text may differ from the original decimal. Use toPlainString() or format the BigDecimal directly."
-        report(CodeSmell(issue, Entity.from(expression), message))
+        report(CodeSmell(issue, Entity.from(expression), message.withRuleGuide("AG009")))
     }
 
     private fun KtExpression.unwrapParentheses(): KtExpression {

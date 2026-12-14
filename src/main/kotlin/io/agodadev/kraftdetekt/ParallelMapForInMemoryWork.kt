@@ -44,7 +44,7 @@ class ParallelMapForInMemoryWork(config: Config) : Rule(config) {
 
         val message = "The lambda passed to '$name' has no detected suspending or blocking calls, so scheduling " +
             "parallel work can cost more than the in-memory transformation. Consider using a plain map."
-        report(CodeSmell(issue, Entity.from(expression), message))
+        report(CodeSmell(issue, Entity.from(expression), message.withRuleGuide("AG013")))
     }
 
     /** True when the lambda calls a suspend function, a known blocking API, or something that cannot be resolved. */

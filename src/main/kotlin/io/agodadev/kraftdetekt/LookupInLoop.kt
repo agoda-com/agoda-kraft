@@ -95,7 +95,7 @@ class LookupInLoop(config: Config) : Rule(config) {
         val message = "Linear lookup '$description' can scan '${reference.getReferencedName()}' on each loop " +
             "iteration, so the work grows with both collection sizes. Consider building a Set for membership checks " +
             "or a Map for key-based lookups before the loop."
-        report(CodeSmell(issue, Entity.from(lookup), message))
+        report(CodeSmell(issue, Entity.from(lookup), message.withRuleGuide("AG011")))
     }
 
     private fun KtCallExpression.isKotlinCall(): Boolean =

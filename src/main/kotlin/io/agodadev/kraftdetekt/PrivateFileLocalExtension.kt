@@ -40,7 +40,7 @@ class PrivateFileLocalExtension(config: Config) : Rule(config) {
             val message = "Private extension '$name' has one reference in this file. Extension syntax can make " +
                 "the call look like part of the receiver's API even though it is file-local. Consider a regular " +
                 "helper or inline the code if that makes the call easier to follow."
-            report(CodeSmell(issue, Entity.from(function.nameIdentifier ?: function), message))
+            report(CodeSmell(issue, Entity.from(function.nameIdentifier ?: function), message.withRuleGuide("AG020")))
         }
     }
 

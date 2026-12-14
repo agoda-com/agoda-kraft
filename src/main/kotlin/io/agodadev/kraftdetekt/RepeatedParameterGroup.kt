@@ -63,7 +63,13 @@ class RepeatedParameterGroup(config: Config) : Rule(config) {
             val message = "Parameters (${names.joinToString()}) are also declared by '${origin.function.name}', " +
                 "so changes to the group may need updates in several signatures. If they represent one concept, " +
                 "group them into a named data class."
-            report(CodeSmell(issue, Entity.from(signature.function.nameIdentifier ?: signature.function), message))
+            report(
+                CodeSmell(
+                    issue,
+                    Entity.from(signature.function.nameIdentifier ?: signature.function),
+                    message.withRuleGuide("AG019"),
+                ),
+            )
         }
     }
 

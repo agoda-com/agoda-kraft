@@ -44,7 +44,7 @@ class InterpolatedLogMessage(config: Config) : Rule(config) {
 
         val advice = "This SLF4J $level call builds its message before checking whether the log level is enabled. " +
             "Use '{}' placeholders and pass the values as separate arguments so SLF4J can skip formatting disabled logs."
-        report(CodeSmell(issue, Entity.from(expression), advice))
+        report(CodeSmell(issue, Entity.from(expression), advice.withRuleGuide("AG007")))
     }
 
     private fun KtExpression.isBuiltAtRuntime(): Boolean {

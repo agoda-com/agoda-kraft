@@ -48,6 +48,6 @@ class NoTupleReturnInPublicApi(config: Config) : Rule(config) {
 
         val message = "Public function '${function.name}' returns ${type.name}, so callers must infer what each " +
             "position means. Return a named type with descriptive properties, such as a data class."
-        report(CodeSmell(issue, Entity.from(returnType), message))
+        report(CodeSmell(issue, Entity.from(returnType), message.withRuleGuide("AG005")))
     }
 }

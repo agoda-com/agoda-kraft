@@ -59,7 +59,7 @@ class HardcodedOperationalValue(config: Config) : Rule(config) {
         // reports. The finding's location identifies the literal.
         val message = "This hardcoded URL ties the endpoint to the code. Read it from configuration so deployments " +
             "can change the endpoint without changing code."
-        report(CodeSmell(issue, Entity.from(expression), message))
+        report(CodeSmell(issue, Entity.from(expression), message.withRuleGuide("AG018")))
     }
 
     override fun visitArgument(argument: KtValueArgument) {
@@ -74,7 +74,7 @@ class HardcodedOperationalValue(config: Config) : Rule(config) {
         if (argument.getStrictParentOfType<KtAnnotationEntry>() != null) return
         val message = "Named argument '$name' hardcodes ${literal.text}. Read it from configuration so the setting " +
             "can be tuned without changing code."
-        report(CodeSmell(issue, Entity.from(literal), message))
+        report(CodeSmell(issue, Entity.from(literal), message.withRuleGuide("AG018")))
     }
 
     private fun isAllowedHost(url: String): Boolean {

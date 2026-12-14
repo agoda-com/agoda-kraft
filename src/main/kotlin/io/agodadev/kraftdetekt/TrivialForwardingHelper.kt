@@ -60,14 +60,9 @@ class TrivialForwardingHelper(config: Config) : Rule(config) {
             .count { it.getReferencedName() == name && !PsiTreeUtil.isAncestor(function, it, true) }
         if (references > 1) return
 
-        report(
-            CodeSmell(
-                issue,
-                Entity.from(function),
-                "'$name' only forwards its parameters to '$callee', so readers must follow an extra call " +
-                    "to see what runs. Consider calling '$callee' directly, or remove '$name' if unused.",
-            ),
-        )
+        val message = "'$name' only forwards its parameters to '$callee', so readers must follow an extra call " +
+            "to see what runs. Consider calling '$callee' directly, or remove '$name' if unused."
+        report(CodeSmell(issue, Entity.from(function), message.withRuleGuide("AG015")))
     }
 
     /**

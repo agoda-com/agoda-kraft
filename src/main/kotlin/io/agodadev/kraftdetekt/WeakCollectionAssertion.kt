@@ -41,7 +41,7 @@ class WeakCollectionAssertion(config: Config) : Rule(config) {
         val advice = expression.valueArguments
             .mapNotNull { it.getArgumentExpression() }
             .firstNotNullOfOrNull { it.weakCheckAdvice() } ?: return
-        report(CodeSmell(issue, Entity.from(expression), advice))
+        report(CodeSmell(issue, Entity.from(expression), advice.withRuleGuide("AG006")))
     }
 
     private fun KtExpression.weakCheckAdvice(): String? {

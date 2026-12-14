@@ -47,7 +47,7 @@ class RedundantTypeQualification(config: Config) : Rule(config) {
 
         val message = "This signature qualifies '${reference.text}' with its package even though the type is " +
             "already imported. Use the short name to keep the signature readable without changing the type."
-        report(CodeSmell(issue, Entity.from(type), message))
+        report(CodeSmell(issue, Entity.from(type), message.withRuleGuide("AG003")))
     }
 
     // Detekt 1.x does not supply lexical scopes here. Restrict the check to signatures

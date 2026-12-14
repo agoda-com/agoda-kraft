@@ -75,7 +75,7 @@ class NullableCollectionType(config: Config) : Rule(config) {
         val message = "$subject is a nullable ${name.substringAfterLast('.')}, so callers may have to handle both " +
             "null and empty. Use a non-null collection and represent no elements with an empty value unless " +
             "'not provided' and 'empty' mean different things."
-        report(CodeSmell(issue, Entity.from(typeReference), message))
+        report(CodeSmell(issue, Entity.from(typeReference), message.withRuleGuide("AG014")))
     }
 
     private fun KtAnnotated.isAllowed(): Boolean {

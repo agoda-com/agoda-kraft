@@ -59,7 +59,7 @@ class ManualSemaphoreHandling(config: Config) : Rule(config) {
 
         val message = "This code pairs acquire() with a manual release() in finally. Use withPermit around the " +
             "protected work to keep the permit lifecycle in one place and release it automatically, even on failure."
-        report(CodeSmell(issue, Entity.from(expression), message))
+        report(CodeSmell(issue, Entity.from(expression), message.withRuleGuide("AG008")))
     }
 
     private fun KtTryExpression.releases(receiver: List<DeclarationDescriptor>?): Boolean =

@@ -23,9 +23,11 @@ class HardcodedOperationalValueTest {
         """)
 
         assertThat(findings).hasSize(2)
-        assertThat(findings.first().message)
+        val message = findings.first().message
+        assertThat(message).endsWith("See: https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG018.md")
+        assertThat(message.substringBeforeLast(" See: "))
             .contains("endpoint", "without changing code", "configuration")
-            .doesNotContain("api.example.com").doesNotContain("https")
+            .doesNotContain("api.example.com", "https")
     }
 
     @Test
@@ -48,7 +50,9 @@ class HardcodedOperationalValueTest {
         """.replace("\"x\"", "name"))
 
         assertThat(findings.map { it.message }).hasSize(4)
-        assertThat(findings.first().message).contains("timeoutMs", "5000", "without changing code", "configuration")
+        assertThat(findings.first().message)
+            .contains("timeoutMs", "5000", "without changing code", "configuration")
+            .endsWith("See: https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG018.md")
     }
 
     @Test
