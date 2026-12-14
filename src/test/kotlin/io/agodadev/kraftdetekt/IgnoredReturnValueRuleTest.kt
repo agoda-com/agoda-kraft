@@ -53,6 +53,31 @@ class IgnoredReturnValueRuleTest(private val env: KotlinCoreEnvironment) {
     }
 
     @Test
+    fun `does not report calls whose values contribute to an expression body`() {
+        val code = """
+            fun normalizeLabel(label: String): String = label.trim()
+            fun label(): String = normalizeLabel("demo")
+            fun String.shout(): String = uppercase() + "!"
+            fun qualifiedLabel(): String = "demo".trim().uppercase()
+        """.trimIndent()
+
+        assertThat(IgnoredReturnValueRule(Config.empty).compileAndLintWithContext(env, code)).isEmpty()
+    }
+
+    @Test
+    fun `reports a discarded qualified call but not the call supplying its receiver`() {
+        val code = """
+            fun normalizeLabel(label: String): String = label
+            fun test() {
+                normalizeLabel("demo").uppercase()
+            }
+        """.trimIndent()
+
+        val findings = IgnoredReturnValueRule(Config.empty).compileAndLintWithContext(env, code)
+        assertThat(findings.map { it.entity.signature }).containsExactly("Test.kt\$uppercase()")
+    }
+
+    @Test
     fun `does not report when return value is explicitly ignored with underscore`() {
         val code = """
             fun returnsString(): String = "Hello"

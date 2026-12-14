@@ -3,6 +3,7 @@ package io.agodadev.kraftdetekt
 import io.gitlab.arturbosch.detekt.api.*
 import org.jetbrains.kotlin.com.intellij.psi.PsiElement
 import org.jetbrains.kotlin.psi.*
+import org.jetbrains.kotlin.resolve.bindingContextUtil.isUsedAsExpression
 import org.jetbrains.kotlin.resolve.calls.util.getResolvedCall
 import org.jetbrains.kotlin.types.typeUtil.isNothing
 import org.jetbrains.kotlin.types.typeUtil.isUnit
@@ -27,28 +28,13 @@ class IgnoredReturnValueRule(config: Config) : Rule(config) {
         val resolvedCall = expression.getResolvedCall(bindingContext) ?: return
         val returnType = resolvedCall.resultingDescriptor.returnType ?: return
 
-        if (!returnType.isUnit() && !returnType.isNothing()) {
-            val parent = expression.parent
-            val ignoredExpressions = setOf(
-                KtValueArgument::class,
-                KtProperty::class,
-                KtReturnExpression::class,
-                KtDotQualifiedExpression::class,
-                KtWhenConditionWithExpression::class
-            )
-            when {
-                parent::class in ignoredExpressions -> return
-                parent is KtBinaryExpression && parent.operationToken.toString() in setOf("EQ", "GT", "LT", "GTEQ", "LTEQ", "EQEQ", "EXCLEQ") -> return
-                parent is KtIfExpression && expression == parent.condition -> return
-                parent is KtBlockExpression -> {
-                    val isLastStatement = parent.statements.lastOrNull() == expression
-                    val isOnlyStatement = parent.statements.size == 1
-                    if (!isLastStatement && !isOnlyStatement) {
-                        reportIgnoredReturnValue(expression)
-                    }
-                }
-                else -> reportIgnoredReturnValue(expression)
-            }
+        if (returnType.isUnit() || returnType.isNothing()) return
+
+        // The selector's result is the result of the full qualified call, not its receiver.
+        val parent = expression.parent as? KtQualifiedExpression
+        val result = if (parent?.selectorExpression == expression) parent else expression
+        if (!result.isUsedAsExpression(bindingContext)) {
+            reportIgnoredReturnValue(expression)
         }
     }
 
