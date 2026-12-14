@@ -50,7 +50,8 @@ class CommentedOutCode(config: Config) : Rule(config) {
         for (run in runs) {
             val lines = run.flatMap { it.contentLines() }.map { it.trim() }.filter { it.isNotEmpty() }
             if (lines.size < minLines || !isCommentedOutCode(file, lines)) continue
-            val message = "This comment looks like commented-out code; delete it instead of keeping it."
+            val message = "This comment looks like disabled Kotlin code, which can drift out of date because " +
+                "it is not compiled or tested. Remove it if obsolete and use version control to recover it if needed."
             report(CodeSmell(issue, Entity.from(run.first()), message))
         }
     }

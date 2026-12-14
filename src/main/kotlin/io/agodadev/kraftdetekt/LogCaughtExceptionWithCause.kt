@@ -49,7 +49,11 @@ class LogCaughtExceptionWithCause(config: Config) : Rule(config) {
         }
         if (arguments.none { it.getArgumentExpression()?.referencesCaughtMessage(caught) == true }) return
 
-        val message = "Pass '${catchParameter.name}' as the final log argument to preserve its stack trace."
+        val level = callee.substringAfterLast('.')
+        val name = catchParameter.name
+        val message = "This SLF4J $level call logs the message from '$name' without a throwable as the final argument, " +
+            "so the log won't show where the exception was thrown. Pass '$name' as the final argument " +
+            "to include its stack trace."
         report(CodeSmell(issue, Entity.from(expression), message))
     }
 

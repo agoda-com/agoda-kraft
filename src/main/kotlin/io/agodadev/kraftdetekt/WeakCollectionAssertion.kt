@@ -147,13 +147,13 @@ class WeakCollectionAssertion(config: Config) : Rule(config) {
         )
 
         const val NON_EMPTY_ADVICE =
-            "Checking only that the collection is not empty is a weak assertion. " +
-                "Assert its exact content with assertEquals or assertContentEquals."
+            "This assertion checks only whether the collection has elements. If you expect specific values, " +
+                "the wrong elements can still pass. Compare the expected contents with assertEquals or assertContentEquals."
         const val EMPTY_ADVICE =
-            "Checking only whether the collection is empty hides its content on failure. " +
-                "Assert its exact content with assertEquals or assertContentEquals."
+            "This assertion checks a boolean for emptiness, so it does not show the actual elements on failure. " +
+                "Compare the expected contents with assertEquals or assertContentEquals."
         const val JOINED_ADVICE =
-            "Searching a joinToString result for a fragment is a weak assertion. " +
-                "Assert the exact content with assertEquals or assertContentEquals."
+            "This assertion searches joinToString() output, so it can match part of an element rather than an exact value. " +
+                "Assert the collection contents directly with assertEquals or assertContentEquals."
     }
 }

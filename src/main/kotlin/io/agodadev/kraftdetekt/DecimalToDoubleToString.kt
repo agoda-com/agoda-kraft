@@ -43,8 +43,8 @@ class DecimalToDoubleToString(config: Config) : Rule(config) {
             ?.constructor?.declarationDescriptor?.fqNameSafe?.asString()
         if (decimal != "java.math.BigDecimal") return
 
-        val message = "Converting a BigDecimal with $conversionName() before toString() loses precision; " +
-            "use toPlainString() or a decimal formatter."
+        val message = "Calling $conversionName() on a BigDecimal before toString() can round the value, so the " +
+            "resulting text may differ from the original decimal. Use toPlainString() or format the BigDecimal directly."
         report(CodeSmell(issue, Entity.from(expression), message))
     }
 

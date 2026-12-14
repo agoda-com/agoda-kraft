@@ -42,8 +42,8 @@ class ParallelMapForInMemoryWork(config: Config) : Rule(config) {
         if (lambda.bodyExpression?.statements.isNullOrEmpty()) return
         if (lambda.mayWaitOnIo()) return
 
-        val message = "'$name' only pays off for suspending or blocking work; this lambda does in-memory work, " +
-            "so use a plain map."
+        val message = "The lambda passed to '$name' has no detected suspending or blocking calls, so scheduling " +
+            "parallel work can cost more than the in-memory transformation. Consider using a plain map."
         report(CodeSmell(issue, Entity.from(expression), message))
     }
 

@@ -46,6 +46,8 @@ class NoTupleReturnInPublicApi(config: Config) : Rule(config) {
         val typeName = type.fqNameSafe.asString()
         if (typeName != "kotlin.Pair" && typeName != "kotlin.Triple") return
 
-        report(CodeSmell(issue, Entity.from(returnType), "Return a named type instead of ${type.name} in a public API."))
+        val message = "Public function '${function.name}' returns ${type.name}, so callers must infer what each " +
+            "position means. Return a named type with descriptive properties, such as a data class."
+        report(CodeSmell(issue, Entity.from(returnType), message))
     }
 }

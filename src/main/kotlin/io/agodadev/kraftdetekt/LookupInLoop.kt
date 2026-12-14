@@ -92,8 +92,9 @@ class LookupInLoop(config: Config) : Rule(config) {
         if (declaration.isSmallLiteral()) return
         if (target.isVar && scope.isAssigned(target)) return
 
-        val message = "Linear lookup '$description' on '${reference.getReferencedName()}' inside a loop; " +
-            "build a Set or Map (for example with associateBy) before the loop."
+        val message = "Linear lookup '$description' can scan '${reference.getReferencedName()}' on each loop " +
+            "iteration, so the work grows with both collection sizes. Consider building a Set for membership checks " +
+            "or a Map for key-based lookups before the loop."
         report(CodeSmell(issue, Entity.from(lookup), message))
     }
 

@@ -58,7 +58,8 @@ class RedundantReturnVariable(config: Config) : Rule(config) {
             CodeSmell(
                 issue,
                 Entity.from(declaration),
-                "'$name' is only returned; return its expression directly.",
+                "'$name' is used only as the result, so the temporary adds a step between the expression and " +
+                    "the returned value. Use the initializer directly if the name does not clarify the result.",
             ),
         )
     }

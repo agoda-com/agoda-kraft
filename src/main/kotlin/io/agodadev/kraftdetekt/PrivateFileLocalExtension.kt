@@ -37,8 +37,9 @@ class PrivateFileLocalExtension(config: Config) : Rule(config) {
             // Calls from the function's own body (recursion) do not make it shared.
             val count = references.count { it.getReferencedName() == name && !function.textRange.contains(it.textRange) }
             if (count != 1) continue
-            val message = "Private extension '$name' is used once in this file; " +
-                "consider a regular function or a member instead."
+            val message = "Private extension '$name' has one reference in this file. Extension syntax can make " +
+                "the call look like part of the receiver's API even though it is file-local. Consider a regular " +
+                "helper or inline the code if that makes the call easier to follow."
             report(CodeSmell(issue, Entity.from(function.nameIdentifier ?: function), message))
         }
     }

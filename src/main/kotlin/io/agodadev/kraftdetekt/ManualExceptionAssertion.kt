@@ -49,7 +49,10 @@ class ManualExceptionAssertion(config: Config) : Rule(config) {
         if (assertions.isEmpty() || assertions.any { it.resolvedName()?.startsWith("${framework}assert") != true }) return
 
         val helper = if (framework == "kotlin.test.") "assertFailsWith" else "assertThrows"
-        report(CodeSmell(issue, Entity.from(expression), "Use $helper to assert the exception, then assert its details."))
+        val message = "This test uses try/catch and fail() to check for an exception, which mixes the tested call " +
+            "with the assertion's control flow. Use $helper to show exactly which call must throw and which " +
+            "exception is expected, then assert details on the returned exception."
+        report(CodeSmell(issue, Entity.from(expression), message))
     }
 
     private fun KtExpression.resolvedName(): String? =

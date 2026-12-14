@@ -45,7 +45,9 @@ class RedundantTypeQualification(config: Config) : Rule(config) {
             .singleOrNull { !it.isAllUnder && it.importedName == shortName } ?: return
         if (explicitImport.hasAlias() || explicitImport.fqName != target.fqNameSafe) return
 
-        report(CodeSmell(issue, Entity.from(type), "Use '${reference.text}' without its package qualifier."))
+        val message = "This signature qualifies '${reference.text}' with its package even though the type is " +
+            "already imported. Use the short name to keep the signature readable without changing the type."
+        report(CodeSmell(issue, Entity.from(type), message))
     }
 
     // Detekt 1.x does not supply lexical scopes here. Restrict the check to signatures

@@ -25,6 +25,8 @@ class WeakCollectionAssertionTest {
         assertThat(findings).hasSize(4)
         assertThat(findings.map { it.issue.id }.distinct()).containsExactly("WeakCollectionAssertion")
         assertThat(findings.map { it.entity.location.source.line }).containsExactly(5, 6, 7, 8)
+        assertThat(findings[0].message).contains("wrong elements", "assertEquals")
+        assertThat(findings[2].message).contains("actual elements", "assertContentEquals")
     }
 
     @Test
@@ -71,6 +73,7 @@ class WeakCollectionAssertionTest {
         """)
 
         assertThat(findings).hasSize(2)
+        assertThat(findings.first().message).contains("joinToString()", "part of an element", "assertEquals")
     }
 
     @Test

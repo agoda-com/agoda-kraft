@@ -58,8 +58,9 @@ class WholeValueAssertion(config: Config) : Rule(config) {
 
             reportedTargets += checked
             val first = fieldAssertions.first().second
-            val message = "Assert '${checked.name}' as a whole against an expected object instead of " +
-                "${fieldAssertions.distinctBy { it.first }.size} separate field assertions."
+            val fieldCount = fieldAssertions.distinctBy { it.first }.size
+            val message = "This test checks $fieldCount properties of '${checked.name}' separately, so a failure shows " +
+                "only the first mismatch. Compare it with an expected object using assertEquals to see both whole values."
             report(CodeSmell(issue, Entity.from(first), message))
         }
     }

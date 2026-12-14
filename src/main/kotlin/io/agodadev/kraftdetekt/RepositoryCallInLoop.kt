@@ -70,8 +70,8 @@ class RepositoryCallInLoop(config: Config) : Rule(config) {
         if (expression.valueArguments.none { it.getArgumentExpression()?.references(loopVariables) == true }) return
 
         val callee = expression.calleeExpression?.text ?: return
-        val message = "Call to '$callee' on '${typeName.name.asString()}' depends on the loop variable and runs once " +
-            "per iteration; use a batched call for the whole collection."
+        val message = "Call to '$callee' on '${typeName.name.asString()}' uses a loop value and can trigger a " +
+            "separate database or network round trip per item. Use a batch call for the collection if the API supports it."
         report(CodeSmell(issue, Entity.from(qualified), message))
     }
 

@@ -72,8 +72,9 @@ class NullableCollectionType(config: Config) : Rule(config) {
         if (!type.isMarkedNullable) return
         val name = type.constructor.declarationDescriptor?.fqNameSafe?.asString() ?: return
         if (name !in STANDARD_COLLECTIONS) return
-        val message = "$subject is a nullable ${name.substringAfterLast('.')}; " +
-            "prefer an empty collection unless 'not provided' must differ from 'empty'."
+        val message = "$subject is a nullable ${name.substringAfterLast('.')}, so callers may have to handle both " +
+            "null and empty. Use a non-null collection and represent no elements with an empty value unless " +
+            "'not provided' and 'empty' mean different things."
         report(CodeSmell(issue, Entity.from(typeReference), message))
     }
 

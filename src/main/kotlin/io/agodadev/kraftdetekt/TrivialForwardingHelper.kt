@@ -64,7 +64,8 @@ class TrivialForwardingHelper(config: Config) : Rule(config) {
             CodeSmell(
                 issue,
                 Entity.from(function),
-                "'$name' only forwards its parameters to '$callee'; call '$callee' directly.",
+                "'$name' only forwards its parameters to '$callee', so readers must follow an extra call " +
+                    "to see what runs. Consider calling '$callee' directly, or remove '$name' if unused.",
             ),
         )
     }

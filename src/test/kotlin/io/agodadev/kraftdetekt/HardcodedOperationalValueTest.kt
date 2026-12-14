@@ -23,7 +23,9 @@ class HardcodedOperationalValueTest {
         """)
 
         assertThat(findings).hasSize(2)
-        assertThat(findings.first().message).doesNotContain("api.example.com").doesNotContain("https")
+        assertThat(findings.first().message)
+            .contains("endpoint", "without changing code", "configuration")
+            .doesNotContain("api.example.com").doesNotContain("https")
     }
 
     @Test
@@ -46,7 +48,7 @@ class HardcodedOperationalValueTest {
         """.replace("\"x\"", "name"))
 
         assertThat(findings.map { it.message }).hasSize(4)
-        assertThat(findings.first().message).contains("timeoutMs").contains("5000")
+        assertThat(findings.first().message).contains("timeoutMs", "5000", "without changing code", "configuration")
     }
 
     @Test

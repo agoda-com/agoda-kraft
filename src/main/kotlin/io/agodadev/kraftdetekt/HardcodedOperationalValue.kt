@@ -57,7 +57,9 @@ class HardcodedOperationalValue(config: Config) : Rule(config) {
         if (property != null && property.hasModifier(KtTokens.CONST_KEYWORD)) return
         // The literal is deliberately not echoed: URLs can carry credentials or tokens that would reach CI logs and
         // reports. The finding's location identifies the literal.
-        report(CodeSmell(issue, Entity.from(expression), "Hardcoded URL; read it from configuration."))
+        val message = "This hardcoded URL ties the endpoint to the code. Read it from configuration so deployments " +
+            "can change the endpoint without changing code."
+        report(CodeSmell(issue, Entity.from(expression), message))
     }
 
     override fun visitArgument(argument: KtValueArgument) {
@@ -70,7 +72,8 @@ class HardcodedOperationalValue(config: Config) : Rule(config) {
         val value = parse(literal.text) ?: return
         if (value == 0L || value == 1L) return
         if (argument.getStrictParentOfType<KtAnnotationEntry>() != null) return
-        val message = "Named argument '$name' hardcodes ${literal.text}; read it from configuration."
+        val message = "Named argument '$name' hardcodes ${literal.text}. Read it from configuration so the setting " +
+            "can be tuned without changing code."
         report(CodeSmell(issue, Entity.from(literal), message))
     }
 
