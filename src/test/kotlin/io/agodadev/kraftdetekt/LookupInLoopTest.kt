@@ -254,6 +254,19 @@ class LookupInLoopTest {
         """)).hasSize(1)
     }
 
+    @Test
+    fun `uses the nearest loop for a collection declared in an outer loop`() {
+        val findings = lint("""
+            fun search(groups: List<List<String>>, names: List<String>) {
+                for (group in groups) {
+                    val values = group
+                    for (name in names) println(name in values)
+                }
+            }
+        """)
+        assertThat(findings.map { it.entity.location.source.line }).containsExactly(4)
+    }
+
     private fun lint(code: String, config: Config = Config.empty) =
         LookupInLoop(config).compileAndLintWithContext(environment, code.trimIndent())
 }

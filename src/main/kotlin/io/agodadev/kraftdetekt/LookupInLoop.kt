@@ -17,18 +17,10 @@ import org.jetbrains.kotlin.descriptors.VariableDescriptor
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.KtBinaryExpression
 import org.jetbrains.kotlin.psi.KtCallExpression
-import org.jetbrains.kotlin.psi.KtClassOrObject
 import org.jetbrains.kotlin.psi.KtExpression
-import org.jetbrains.kotlin.psi.KtFile
-import org.jetbrains.kotlin.psi.KtLabeledExpression
-import org.jetbrains.kotlin.psi.KtLambdaExpression
-import org.jetbrains.kotlin.psi.KtLoopExpression
 import org.jetbrains.kotlin.psi.KtNameReferenceExpression
-import org.jetbrains.kotlin.psi.KtNamedFunction
 import org.jetbrains.kotlin.psi.KtProperty
 import org.jetbrains.kotlin.psi.KtQualifiedExpression
-import org.jetbrains.kotlin.psi.KtValueArgument
-import org.jetbrains.kotlin.psi.KtValueArgumentList
 import org.jetbrains.kotlin.psi.KtWhenConditionInRange
 import org.jetbrains.kotlin.psi.psiUtil.anyDescendantOfType
 import org.jetbrains.kotlin.resolve.BindingContext
@@ -90,7 +82,7 @@ class LookupInLoop(config: Config) : Rule(config) {
         val type = bindingContext.getType(reference) ?: return
         if (!type.makeNotNullable().isLinearCollection()) return
 
-        val scope = enclosingLoopScope(lookup) ?: return
+        val scope = enclosingLoopScopes(lookup, bindingContext).firstOrNull() ?: return
         val declaration = DescriptorToSourceUtils.descriptorToDeclaration(target)
         // Without source, only a property can be known to live outside the loop (an implicit `it` has none).
         if (declaration == null && target !is PropertyDescriptor) return
@@ -130,35 +122,9 @@ class LookupInLoop(config: Config) : Rule(config) {
                 } == target
         }
 
-    /** The nearest loop body or loop lambda around [lookup], stopping at function and class boundaries. */
-    private fun enclosingLoopScope(lookup: PsiElement): PsiElement? {
-        var parent = lookup.parent
-        while (parent != null && parent !is KtFile) {
-            when (parent) {
-                is KtNamedFunction, is KtClassOrObject -> return null
-                is KtLoopExpression -> if (parent.body?.let { PsiTreeUtil.isAncestor(it, lookup, false) } == true) {
-                    return parent
-                }
-                is KtLambdaExpression -> if (parent.isLoopLambda()) return parent
-            }
-            parent = parent.parent
-        }
-        return null
-    }
-
-    private fun KtLambdaExpression.isLoopLambda(): Boolean {
-        val argument = (parent as? KtLabeledExpression)?.parent ?: parent
-        if (argument !is KtValueArgument) return false
-        val call = (argument.parent as? KtValueArgumentList)?.parent ?: argument.parent
-        if (call !is KtCallExpression || call.calleeExpression?.text !in LOOP_FUNCTIONS) return false
-        val callee = call.getResolvedCall(bindingContext)?.resultingDescriptor?.fqNameSafe?.asString() ?: return false
-        return callee.startsWith("kotlin.") || callee.startsWith("java.")
-    }
-
     private companion object {
         const val CONTAINS = "contains"
         const val MAX_LITERAL_SIZE = 8
-        val LOOP_FUNCTIONS = setOf("forEach", "map", "mapNotNull", "filter", "flatMap", "any", "all")
         val LITERAL_FUNCTIONS = setOf(
             "listOf", "setOf", "arrayOf", "mutableListOf", "intArrayOf", "longArrayOf", "charArrayOf",
         )

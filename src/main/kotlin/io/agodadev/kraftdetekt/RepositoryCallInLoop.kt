@@ -11,26 +11,17 @@ import io.gitlab.arturbosch.detekt.api.config
 import io.gitlab.arturbosch.detekt.api.internal.Configuration
 import io.gitlab.arturbosch.detekt.api.internal.RequiresTypeResolution
 import org.jetbrains.kotlin.com.intellij.psi.PsiElement
-import org.jetbrains.kotlin.com.intellij.psi.util.PsiTreeUtil
 import org.jetbrains.kotlin.descriptors.DeclarationDescriptor
 import org.jetbrains.kotlin.psi.KtCallExpression
-import org.jetbrains.kotlin.psi.KtClassOrObject
 import org.jetbrains.kotlin.psi.KtExpression
-import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.KtForExpression
-import org.jetbrains.kotlin.psi.KtLabeledExpression
 import org.jetbrains.kotlin.psi.KtLambdaExpression
-import org.jetbrains.kotlin.psi.KtLoopExpression
 import org.jetbrains.kotlin.psi.KtNameReferenceExpression
-import org.jetbrains.kotlin.psi.KtNamedFunction
 import org.jetbrains.kotlin.psi.KtParameter
 import org.jetbrains.kotlin.psi.KtProperty
 import org.jetbrains.kotlin.psi.KtQualifiedExpression
-import org.jetbrains.kotlin.psi.KtValueArgument
-import org.jetbrains.kotlin.psi.KtValueArgumentList
 import org.jetbrains.kotlin.psi.psiUtil.collectDescendantsOfType
 import org.jetbrains.kotlin.resolve.BindingContext
-import org.jetbrains.kotlin.resolve.calls.util.getResolvedCall
 import org.jetbrains.kotlin.resolve.descriptorUtil.fqNameSafe
 import org.jetbrains.kotlin.types.KotlinType
 import org.jetbrains.kotlin.types.typeUtil.makeNotNullable
@@ -73,7 +64,7 @@ class RepositoryCallInLoop(config: Config) : Rule(config) {
         val typeName = receiverType.constructor.declarationDescriptor ?: return
         if (receiverType.isExcluded() || !typeName.matchesPattern()) return
 
-        val scopes = enclosingLoopScopes(expression)
+        val scopes = enclosingLoopScopes(expression, bindingContext).toList()
         if (scopes.isEmpty()) return
         val loopVariables = loopVariables(scopes)
         if (loopVariables.isEmpty()) return
@@ -137,34 +128,7 @@ class RepositoryCallInLoop(config: Config) : Rule(config) {
 
     private fun KtParameter.destructuring() = destructuringDeclaration?.entries.orEmpty()
 
-    /** Enclosing loops from the nearest outwards, stopping at function and class boundaries. */
-    private fun enclosingLoopScopes(call: PsiElement): List<PsiElement> {
-        val scopes = mutableListOf<PsiElement>()
-        var parent = call.parent
-        while (parent != null && parent !is KtFile) {
-            when (parent) {
-                is KtNamedFunction, is KtClassOrObject -> return scopes
-                is KtLoopExpression -> if (parent.body?.let { PsiTreeUtil.isAncestor(it, call, false) } == true) {
-                    scopes += parent
-                }
-                is KtLambdaExpression -> if (parent.isLoopLambda()) scopes += parent
-            }
-            parent = parent.parent
-        }
-        return scopes
-    }
-
-    private fun KtLambdaExpression.isLoopLambda(): Boolean {
-        val argument = (parent as? KtLabeledExpression)?.parent ?: parent
-        if (argument !is KtValueArgument) return false
-        val call = (argument.parent as? KtValueArgumentList)?.parent ?: argument.parent
-        if (call !is KtCallExpression || call.calleeExpression?.text !in LOOP_FUNCTIONS) return false
-        val callee = call.getResolvedCall(bindingContext)?.resultingDescriptor?.fqNameSafe?.asString() ?: return false
-        return callee.startsWith("kotlin.") || callee.startsWith("java.")
-    }
-
     private companion object {
-        val LOOP_FUNCTIONS = setOf("forEach", "map", "mapNotNull", "filter", "flatMap", "any", "all")
         val EXCLUDED_TYPES = setOf(
             "kotlin.Result", "kotlin.collections.Iterable", "kotlin.collections.Map", "kotlin.sequences.Sequence",
             "kotlin.Array",
