@@ -19,12 +19,12 @@ import org.jetbrains.kotlin.psi.KtStringTemplateExpression
 import org.jetbrains.kotlin.psi.KtValueArgument
 import org.jetbrains.kotlin.psi.psiUtil.getStrictParentOfType
 
-private const val HARDCODED_URL = "This hardcoded URL ties the endpoint to the code. Read it from configuration so deployments can change the endpoint without changing code."
-private const val HARDCODED_NAMED_ARGUMENT = "Named argument '%s' hardcodes %s. Read it from configuration so the setting can be tuned without changing code."
+private const val HARDCODED_URL = "Hardcoded URL literal. Read the endpoint from configuration if it needs to vary by deployment."
+private const val HARDCODED_NAMED_ARGUMENT = "Named argument '%s' uses literal %s. Read it from configuration if it needs operational tuning."
 
 /**
  * Reports URL string literals and integer literals passed as operational named arguments (timeouts, retries and
- * similar) so they can move to configuration. Restrict it to production sources with the rule's `excludes`.
+ * similar) so they can move to configuration when needed. Use `includes` to restrict it to production sources.
  */
 class HardcodedOperationalValue(config: Config) : Rule(config) {
     override val issue = Issue(

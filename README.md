@@ -48,7 +48,7 @@ dependencies {
 }
 ```
 
-Enable the rules you want in the YAML file your Detekt extension loads:
+Enable the rules you want in the YAML file your Detekt extension loads. The example below opts into `ManualExceptionAssertion` (AG002) and `RedundantTypeQualification` (AG003); set them to `active: false` if you don’t want them. The `includes` and `excludes` entries are example path filters, not defaults.
 
 ```yaml
 agoda-kraft:
@@ -67,7 +67,7 @@ agoda-kraft:
     packages: ['com.example.api']
     includes: ['**/src/main/**']
     excludes: ['**/build/**', '**/generated/**']
-  # AG006-AG020 are inactive until you set `active: true`; settings shown are the defaults.
+  # Enable these rules individually after reviewing their guides.
   WeakCollectionAssertion:
     active: false
     includes: ['**/src/test/**']

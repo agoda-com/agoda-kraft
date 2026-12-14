@@ -28,7 +28,7 @@ class HardcodedOperationalValueTest {
             .startsWith("AG018: ")
             .endsWith(" see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG018.md")
         assertThat(message.substringBeforeLast(" see "))
-            .contains("endpoint", "without changing code", "configuration")
+            .contains("Read the endpoint from configuration if it needs to vary by deployment.")
             .doesNotContain("api.example.com", "https")
     }
 
@@ -54,7 +54,7 @@ class HardcodedOperationalValueTest {
         assertThat(findings.map { it.message }).hasSize(4)
         assertThat(findings.first().message)
             .startsWith("AG018: ")
-            .contains("timeoutMs", "5000", "without changing code", "configuration")
+            .contains("timeoutMs", "5000", "Read it from configuration if it needs operational tuning.")
             .endsWith(" see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG018.md")
     }
 
