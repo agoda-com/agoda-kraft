@@ -19,7 +19,7 @@ import org.jetbrains.kotlin.resolve.BindingContext
 import org.jetbrains.kotlin.resolve.calls.util.getResolvedCall
 import org.jetbrains.kotlin.resolve.descriptorUtil.fqNameSafe
 
-private const val EAGER_LOG_FORMATTING = "This SLF4J %s call builds its message before checking whether the log level is enabled. Use '{}' placeholders and pass the values as separate arguments so SLF4J can skip formatting disabled logs."
+private const val EAGER_LOG_FORMATTING = "The SLF4J %s message uses interpolation or concatenation. Use '{}' placeholders and separate arguments to defer message formatting."
 
 @RequiresTypeResolution
 class InterpolatedLogMessage(config: Config) : Rule(config) {

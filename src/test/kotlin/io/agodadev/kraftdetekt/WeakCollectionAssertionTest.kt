@@ -19,14 +19,15 @@ class WeakCollectionAssertionTest {
                 assertTrue(byKey.isNotEmpty(), "expected entries")
                 assertTrue(values.isEmpty())
                 assertFalse(items.isEmpty())
+                assertFalse(items.isNotEmpty(), "expected empty collection")
             }
         """)
 
-        assertThat(findings).hasSize(4)
+        assertThat(findings).hasSize(5)
         assertThat(findings.map { it.issue.id }.distinct()).containsExactly("WeakCollectionAssertion")
-        assertThat(findings.map { it.entity.location.source.line }).containsExactly(5, 6, 7, 8)
-        assertThat(findings[0].message).contains("wrong elements", "assertEquals")
-        assertThat(findings[2].message).contains("actual elements", "assertContentEquals")
+        assertThat(findings.map { it.entity.location.source.line }).containsExactly(5, 6, 7, 8, 9)
+        assertThat(findings.map { it.message }.distinct().single())
+            .contains("checks collection emptiness", "only when they are part of the behavior under test")
     }
 
     @Test

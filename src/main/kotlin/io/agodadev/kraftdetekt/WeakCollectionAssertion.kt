@@ -24,8 +24,7 @@ import org.jetbrains.kotlin.resolve.descriptorUtil.fqNameSafe
 import org.jetbrains.kotlin.types.KotlinType
 import org.jetbrains.kotlin.types.typeUtil.supertypes
 
-private const val NON_EMPTY_ASSERTION = "This assertion checks only whether the collection has elements. If you expect specific values, the wrong elements can still pass. Compare the expected contents with assertEquals or assertContentEquals."
-private const val EMPTY_ASSERTION = "This assertion checks a boolean for emptiness, so it does not show the actual elements on failure. Compare the expected contents with assertEquals or assertContentEquals."
+private const val COLLECTION_EMPTINESS = "This assertion checks collection emptiness. Assert specific elements only when they are part of the behavior under test."
 private const val JOINED_TEXT_ASSERTION = "This assertion searches joinToString() output, so it can match part of an element rather than an exact value. Assert the collection contents directly with assertEquals or assertContentEquals."
 
 @RequiresTypeResolution
@@ -63,7 +62,7 @@ class WeakCollectionAssertion(config: Config) : Rule(config) {
         val name = (call.calleeExpression as? KtNameReferenceExpression)?.getReferencedName()
         if (name != "isNotEmpty" && name != "isEmpty") return null
         if (call.getResolvedCall(bindingContext) == null || !receiverExpression.isCollectionLike()) return null
-        return if (name == "isNotEmpty") NON_EMPTY_ASSERTION else EMPTY_ASSERTION
+        return COLLECTION_EMPTINESS
     }
 
     private fun KtBinaryExpression.sizeAdvice(): String? {
@@ -84,8 +83,8 @@ class WeakCollectionAssertion(config: Config) : Rule(config) {
         return when {
             (comparison == KtTokens.GT && number == 0) ||
                 (comparison == KtTokens.GTEQ && number == 1) ||
-                (comparison == KtTokens.EXCLEQ && number == 0) -> NON_EMPTY_ASSERTION
-            comparison == KtTokens.EQEQ && number == 0 -> EMPTY_ASSERTION
+                (comparison == KtTokens.EXCLEQ && number == 0) ||
+                (comparison == KtTokens.EQEQ && number == 0) -> COLLECTION_EMPTINESS
             else -> null
         }
     }

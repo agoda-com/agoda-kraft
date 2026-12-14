@@ -111,6 +111,18 @@ class InterpolatedLogMessageTest {
         """)).isEmpty()
     }
 
+    @Test
+    fun `describes formatting without assuming the call is unguarded`() {
+        val findings = lint("""
+            import org.slf4j.Logger
+            fun log(logger: Logger, item: String) {
+                if (logger.isDebugEnabled) logger.debug("item=" + item)
+            }
+        """)
+        assertThat(findings.single().message).contains("uses interpolation or concatenation")
+            .doesNotContain("before checking")
+    }
+
     private fun lint(code: String) =
         InterpolatedLogMessage(Config.empty).compileAndLintWithContext(environment, code.trimIndent())
 }

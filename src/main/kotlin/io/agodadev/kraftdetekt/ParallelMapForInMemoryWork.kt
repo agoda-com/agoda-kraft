@@ -20,7 +20,7 @@ import org.jetbrains.kotlin.psi.psiUtil.collectDescendantsOfType
 import org.jetbrains.kotlin.resolve.calls.util.getResolvedCall
 import org.jetbrains.kotlin.resolve.descriptorUtil.fqNameSafe
 
-private const val PARALLEL_MAP_FOR_IN_MEMORY_WORK = "The lambda passed to '%s' has no detected suspending or blocking calls, so scheduling parallel work can cost more than the in-memory transformation. Consider using a plain map."
+private const val PARALLEL_MAP_FOR_IN_MEMORY_WORK = "The lambda passed to '%s' has no recognized suspending or blocking calls. Review whether this workload benefits from parallel execution."
 
 @RequiresTypeResolution
 class ParallelMapForInMemoryWork(config: Config) : Rule(config) {
