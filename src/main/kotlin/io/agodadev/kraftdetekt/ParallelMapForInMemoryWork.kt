@@ -10,7 +10,9 @@ import io.gitlab.arturbosch.detekt.api.Severity
 import io.gitlab.arturbosch.detekt.api.config
 import io.gitlab.arturbosch.detekt.api.internal.Configuration
 import io.gitlab.arturbosch.detekt.api.internal.RequiresTypeResolution
+import org.jetbrains.kotlin.descriptors.CallableDescriptor
 import org.jetbrains.kotlin.descriptors.FunctionDescriptor
+import org.jetbrains.kotlin.descriptors.PropertyDescriptor
 import org.jetbrains.kotlin.psi.KtCallExpression
 import org.jetbrains.kotlin.psi.KtElement
 import org.jetbrains.kotlin.psi.KtLambdaExpression
@@ -42,38 +44,33 @@ class ParallelMapForInMemoryWork(config: Config) : Rule(config) {
             expression.valueArguments.mapNotNull { it.getArgumentExpression() as? KtLambdaExpression }).distinct()
         val lambda = lambdas.singleOrNull() ?: return
         if (lambda.bodyExpression?.statements.isNullOrEmpty()) return
-        if (lambda.mayWaitOnIo()) return
+        if (lambda.hasUnclassifiedCall()) return
 
         val message = PARALLEL_MAP_FOR_IN_MEMORY_WORK.format(name)
         report(CodeSmell(issue, Entity.from(expression), message.withRuleGuide("AG013")))
     }
 
-    /** True when the lambda calls a suspend function, a known blocking API, or something that cannot be resolved. */
-    private fun KtLambdaExpression.mayWaitOnIo(): Boolean =
+    /** Calls outside this small set of built-in operations may hide blocking work. */
+    private fun KtLambdaExpression.hasUnclassifiedCall(): Boolean =
         collectDescendantsOfType<KtElement>().any { element ->
-            val resolved = element.getResolvedCall(bindingContext)
-            if (resolved == null) {
-                element is KtCallExpression
-            } else {
-                val descriptor = resolved.resultingDescriptor
-                (descriptor as? FunctionDescriptor)?.isSuspend == true ||
-                    descriptor.fqNameSafe.asString().isBlockingApi()
+            val descriptor = element.getResolvedCall(bindingContext)?.resultingDescriptor
+            when (descriptor) {
+                null -> element is KtCallExpression
+                is FunctionDescriptor -> descriptor.isSuspend || !descriptor.isRecognizedOperation()
+                is PropertyDescriptor -> !descriptor.isRecognizedOperation()
+                else -> false // Reading a parameter or local variable is not a call to its getter.
             }
         }
 
-    private fun String.isBlockingApi(): Boolean =
-        BLOCKING_PREFIXES.any { startsWith(it) } || this in BLOCKING_CALLS
+    private fun CallableDescriptor.isRecognizedOperation(): Boolean =
+        containingDeclaration.fqNameSafe.asString() in BUILTIN_VALUE_TYPES ||
+            fqNameSafe.asString() in STRING_CASE_OPERATIONS
 
     private companion object {
-        val BLOCKING_PREFIXES = listOf(
-            "java.io.",
-            "java.net.",
-            "java.sql.",
-            "java.nio.file.",
-            "java.nio.channels.",
-            "java.util.concurrent.",
-            "kotlin.io.",
+        val BUILTIN_VALUE_TYPES = setOf(
+            "kotlin.Boolean", "kotlin.Byte", "kotlin.Short", "kotlin.Int", "kotlin.Long",
+            "kotlin.Float", "kotlin.Double", "kotlin.Char", "kotlin.String",
         )
-        val BLOCKING_CALLS = setOf("java.lang.Thread.sleep", "java.lang.Thread.join", "kotlin.concurrent.thread")
+        val STRING_CASE_OPERATIONS = setOf("kotlin.text.lowercase", "kotlin.text.uppercase")
     }
 }

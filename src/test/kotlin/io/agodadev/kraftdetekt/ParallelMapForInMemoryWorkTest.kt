@@ -118,6 +118,28 @@ class ParallelMapForInMemoryWorkTest {
         """)).isEmpty()
     }
 
+    @Test
+    fun `does not assume project calls or property getters are in memory`() {
+        val code = """
+            $helpers
+
+            class Repo {
+                fun find(id: Int): String = id.toString()
+                val result: Int get() { Thread.sleep(10); return 1 }
+            }
+
+            fun compute(ids: List<Int>, repo: Repo, transform: (Int) -> Int) {
+                ids.pmap { repo.find(it) }
+                ids.pmap { repo.result }
+                ids.pmap { transform(it) }
+                ids.pmap { it * 2 }
+            }
+        """
+
+        val line = code.trimIndent().lines().indexOfFirst { "it * 2" in it } + 1
+        assertThat(lint(code).map { it.entity.location.source.line }).containsExactly(line)
+    }
+
     private fun lint(code: String, functionNames: List<String>? = null) =
         ParallelMapForInMemoryWork(
             if (functionNames == null) Config.empty else TestConfig("functionNames" to functionNames),
