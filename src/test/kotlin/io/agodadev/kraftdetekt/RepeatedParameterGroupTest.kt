@@ -110,5 +110,16 @@ class RepeatedParameterGroupTest {
         """)).isEmpty()
     }
 
+    @Test
+    fun `does not attribute disjoint groups to one function`() {
+        val findings = lint("""
+            fun first(a: Int, b: Int, c: Int) = Unit
+            fun second(x: Int, y: Int, z: Int) = Unit
+            fun combined(a: Int, b: Int, c: Int, separator: Boolean, x: Int, y: Int, z: Int) = Unit
+        """)
+        assertThat(findings.single().message).contains("'combined'", "repeated parameter groups")
+            .doesNotContain("declared by 'first'")
+    }
+
     private fun lint(code: String, config: Config = Config.empty) = RepeatedParameterGroup(config).lint(code.trimIndent())
 }

@@ -1,11 +1,12 @@
 package io.agodadev.kraftdetekt
 
 import io.gitlab.arturbosch.detekt.api.Config
-import io.gitlab.arturbosch.detekt.test.lint
+import io.gitlab.arturbosch.detekt.test.compileAndLintWithContext
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 class PrivateFileLocalExtensionTest {
+    private val environment = KraftTestEnvironment.environment
     @Test
     fun `reports a private top-level extension used once`() {
         val findings = lint("""
@@ -56,13 +57,13 @@ class PrivateFileLocalExtensionTest {
     }
 
     @Test
-    fun `does not report same-named overloads that share a name`() {
+    fun `counts references to each overload independently`() {
         assertThat(lint("""
             private fun String.render(): String = this
             private fun Int.render(): String = toString()
 
             fun use() = "a".render() + 1.render()
-        """)).isEmpty()
+        """)).hasSize(2)
     }
 
     @Test
@@ -106,6 +107,15 @@ class PrivateFileLocalExtensionTest {
         """)).isEmpty()
     }
 
+    @Test
+    fun `does not count unrelated properties as extension references`() {
+        assertThat(lint("""
+            private fun String.render(): String = this
+            val render = 1
+            fun result(): Int = render
+        """)).isEmpty()
+    }
+
     private fun lint(code: String, config: Config = Config.empty) =
-        PrivateFileLocalExtension(config).lint(code.trimIndent())
+        PrivateFileLocalExtension(config).compileAndLintWithContext(environment, code.trimIndent())
 }

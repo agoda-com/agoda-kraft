@@ -78,8 +78,11 @@ class HardcodedOperationalValue(config: Config) : Rule(config) {
     }
 
     private fun isAllowedHost(url: String): Boolean {
-        val host = url.substringAfter("://").takeWhile { it != '/' && it != '?' && it != '#' && it != ':' }
-            .substringAfter('@').lowercase()
+        val host = try {
+            java.net.URI(url).host?.lowercase() ?: return false
+        } catch (_: java.net.URISyntaxException) {
+            return false
+        }
         return allowedHosts.any { allowed ->
             val entry = allowed.trim().lowercase()
             entry.isNotEmpty() && (host == entry || host.endsWith(".$entry"))

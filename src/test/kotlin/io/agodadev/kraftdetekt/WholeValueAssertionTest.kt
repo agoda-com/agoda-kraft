@@ -295,6 +295,59 @@ class WholeValueAssertionTest {
         """)).isEmpty()
     }
 
+    @Test
+    fun `ignores tolerance overloads`() {
+        assertThat(lint("""
+            import kotlin.test.assertEquals
+            import kotlin.test.assertNotNull
+
+            data class Reading(val x: Double, val y: Double)
+            fun test(reading: Reading?) {
+                assertNotNull(reading)
+                assertEquals(1.0, reading.x, 0.1)
+                assertEquals(2.0, reading.y, 0.1)
+            }
+        """)).isEmpty()
+    }
+
+    @Test
+    fun `does not combine assertions across mutation`() {
+        assertThat(lint("""
+            import kotlin.test.assertEquals
+            import kotlin.test.assertNotNull
+
+            data class Booking(var state: String, var version: Int)
+            fun test(booking: Booking?) {
+                assertNotNull(booking)
+                assertEquals("new", booking.state)
+                booking.state = "done"
+                booking.version++
+                assertEquals(1, booking.version)
+            }
+        """)).isEmpty()
+    }
+
+    @Test
+    fun `distinguishes JUnit delta overloads from message overloads`() {
+        val findings = lint("""
+            import org.junit.jupiter.api.Assertions.assertEquals
+            import org.junit.jupiter.api.Assertions.assertNotNull
+
+            data class Reading(val x: Double, val y: Double)
+            fun approximate(reading: Reading) {
+                assertNotNull(reading)
+                assertEquals(1.0, reading.x, 0.1)
+                assertEquals(2.0, reading.y, 0.1)
+            }
+            fun exact(reading: Reading) {
+                assertNotNull(reading)
+                assertEquals(1.0, reading.x, "x coordinate")
+                assertEquals(2.0, reading.y, "y coordinate")
+            }
+        """)
+        assertThat(findings.map { it.entity.location.source.line }).containsExactly(12)
+    }
+
     private fun lint(code: String, minFieldAssertions: Int? = null) =
         WholeValueAssertion(
             if (minFieldAssertions == null) Config.empty else TestConfig("minFieldAssertions" to minFieldAssertions),

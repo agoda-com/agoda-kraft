@@ -7,20 +7,18 @@ import io.gitlab.arturbosch.detekt.api.Entity
 import io.gitlab.arturbosch.detekt.api.Issue
 import io.gitlab.arturbosch.detekt.api.Rule
 import io.gitlab.arturbosch.detekt.api.Severity
+import io.gitlab.arturbosch.detekt.api.internal.RequiresTypeResolution
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.KtNameReferenceExpression
 import org.jetbrains.kotlin.psi.KtNamedFunction
 import org.jetbrains.kotlin.psi.psiUtil.collectDescendantsOfType
+import org.jetbrains.kotlin.resolve.BindingContext
 
 private const val SINGLE_USE_PRIVATE_EXTENSION = "Private extension '%s' has one reference in this file. Extension syntax can make the call look like part of the receiver's API even though it is file-local. Consider a regular helper or inline the code if that makes the call easier to follow."
 
-/**
- * Reports a top-level private extension function that is referenced from exactly one place in its file.
- *
- * References are counted by simple name, so the rule is purely syntactic: a same-named function or property
- * elsewhere in the file counts as another reference, which only makes the rule report less.
- */
+/** Reports a top-level private extension function with exactly one resolved reference outside its body. */
+@RequiresTypeResolution
 class PrivateFileLocalExtension(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
@@ -36,8 +34,11 @@ class PrivateFileLocalExtension(config: Config) : Rule(config) {
         val references = file.collectDescendantsOfType<KtNameReferenceExpression>()
         for (function in candidates) {
             val name = function.name ?: continue
-            // Calls from the function's own body (recursion) do not make it shared.
-            val count = references.count { it.getReferencedName() == name && !function.textRange.contains(it.textRange) }
+            val target = bindingContext[BindingContext.FUNCTION, function]?.original ?: continue
+            val count = references.count {
+                !function.textRange.contains(it.textRange) &&
+                    bindingContext[BindingContext.REFERENCE_TARGET, it]?.original == target
+            }
             if (count != 1) continue
             val message = SINGLE_USE_PRIVATE_EXTENSION.format(name)
             report(CodeSmell(issue, Entity.from(function.nameIdentifier ?: function), message.withRuleGuide("AG020")))

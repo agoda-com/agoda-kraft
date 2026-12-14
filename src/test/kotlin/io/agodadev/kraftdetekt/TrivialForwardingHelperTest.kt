@@ -176,5 +176,16 @@ class TrivialForwardingHelperTest {
         """)).isEmpty()
     }
 
+    @Test
+    fun `does not report a wrapper that widens the return type`() {
+        assertThat(lint("""
+            fun target(value: Any): String = value.toString()
+            private fun wrap(value: Any): Any = target(value)
+            fun consume(value: Any): String = "any"
+            fun consume(value: String): String = "string"
+            fun result(): String = consume(wrap("a"))
+        """)).isEmpty()
+    }
+
     private fun lint(code: String) = TrivialForwardingHelper(Config.empty).compileAndLintWithContext(environment, code.trimIndent())
 }

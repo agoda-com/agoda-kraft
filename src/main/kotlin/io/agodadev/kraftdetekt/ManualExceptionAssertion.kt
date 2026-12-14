@@ -43,7 +43,7 @@ class ManualExceptionAssertion(config: Config) : Rule(config) {
         val statements = expression.tryBlock.statements
         if (statements.size != 2 || statements.first().asCall() == null) return
         val framework = when (statements.last().resolvedName()) {
-            "org.junit.jupiter.api.Assertions.fail" -> "org.junit.jupiter.api.Assertions."
+            "org.junit.jupiter.api.Assertions.fail", "org.junit.jupiter.api.fail" -> "org.junit.jupiter.api.Assertions."
             "kotlin.test.fail" -> "kotlin.test."
             else -> return
         }

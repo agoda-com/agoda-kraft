@@ -62,7 +62,9 @@ class LookupInLoop(config: Config) : Rule(config) {
         if (name == CONTAINS && expression.valueArguments.size != 1) return
         val qualified = expression.parent as? KtQualifiedExpression ?: return
         if (qualified.selectorExpression != expression) return
-        if (name != CONTAINS && !expression.isKotlinCall()) return
+        if (name == CONTAINS) {
+            if (!expression.isStandardContains()) return
+        } else if (!expression.isKotlinCall()) return
         checkLookup(qualified, qualified.receiverExpression, name)
     }
 
@@ -71,12 +73,14 @@ class LookupInLoop(config: Config) : Rule(config) {
         if (CONTAINS !in functionNames) return
         val token = expression.operationToken
         if (token != KtTokens.IN_KEYWORD && token != KtTokens.NOT_IN) return
+        if (!expression.operationReference.isStandardContains()) return
         checkLookup(expression, expression.right, "in")
     }
 
     override fun visitWhenConditionInRange(condition: KtWhenConditionInRange) {
         super.visitWhenConditionInRange(condition)
         if (CONTAINS !in functionNames) return
+        if (!condition.operationReference.isStandardContains()) return
         checkLookup(condition, condition.rangeExpression, "in")
     }
 
@@ -101,6 +105,11 @@ class LookupInLoop(config: Config) : Rule(config) {
     private fun KtCallExpression.isKotlinCall(): Boolean =
         getResolvedCall(bindingContext)?.resultingDescriptor?.fqNameSafe?.asString()?.startsWith("kotlin.") == true
 
+    private fun KtExpression.isStandardContains(): Boolean {
+        val name = getResolvedCall(bindingContext)?.resultingDescriptor?.fqNameSafe?.asString() ?: return false
+        return name.startsWith("kotlin.collections.") || name in STANDARD_CONTAINS
+    }
+
     private fun KotlinType.isLinearCollection(): Boolean {
         val names = (listOf(this) + supertypes()).mapNotNull { it.constructor.declarationDescriptor?.fqNameSafe?.asString() }
         return names.none { it in HASHED_TYPES } && names.any { it in LINEAR_TYPES }
@@ -108,7 +117,9 @@ class LookupInLoop(config: Config) : Rule(config) {
 
     private fun PsiElement?.isSmallLiteral(): Boolean {
         val call = (this as? KtProperty)?.initializer as? KtCallExpression ?: return false
-        return call.calleeExpression?.text in LITERAL_FUNCTIONS && call.valueArguments.size <= MAX_LITERAL_SIZE
+        return call.calleeExpression?.text in LITERAL_FUNCTIONS &&
+            call.valueArguments.size <= MAX_LITERAL_SIZE &&
+            call.valueArguments.none { it.getSpreadElement() != null }
     }
 
     private fun PsiElement.isAssigned(target: VariableDescriptor): Boolean =
@@ -150,6 +161,10 @@ class LookupInLoop(config: Config) : Rule(config) {
         val LOOP_FUNCTIONS = setOf("forEach", "map", "mapNotNull", "filter", "flatMap", "any", "all")
         val LITERAL_FUNCTIONS = setOf(
             "listOf", "setOf", "arrayOf", "mutableListOf", "intArrayOf", "longArrayOf", "charArrayOf",
+        )
+        val STANDARD_CONTAINS = setOf(
+            "kotlin.sequences.contains", "java.util.Collection.contains", "java.util.List.contains",
+            "java.util.ArrayList.contains",
         )
         val HASHED_TYPES = setOf("kotlin.collections.Set", "kotlin.collections.Map")
         val LINEAR_TYPES = setOf(

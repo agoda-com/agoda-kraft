@@ -180,6 +180,15 @@ class RepositoryCallInLoopTest {
 
     private var lastCode = ""
 
+    @Test
+    fun `names the rule and setting when a configured regex is invalid`() {
+        org.assertj.core.api.Assertions.assertThatThrownBy {
+            lint("fun run() { println(1) }", TestConfig("typePatterns" to listOf("(")))
+        }.isInstanceOf(IllegalArgumentException::class.java)
+            .hasMessageContaining("RepositoryCallInLoop")
+            .hasMessageContaining("typePatterns")
+    }
+
     private fun lint(code: String, config: Config = Config.empty): List<io.gitlab.arturbosch.detekt.api.Finding> {
         lastCode = (declarations + code.trimIndent()).trimIndent()
         return RepositoryCallInLoop(config).compileAndLintWithContext(environment, lastCode)

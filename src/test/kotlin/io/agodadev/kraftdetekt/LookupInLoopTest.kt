@@ -230,6 +230,30 @@ class LookupInLoopTest {
         """)).isEmpty()
     }
 
+    @Test
+    fun `does not report range membership or a custom contains extension`() {
+        assertThat(lint("""
+            operator fun List<Int>.contains(text: String): Boolean = text.isNotEmpty()
+            fun process(items: List<Int>, range: IntRange, names: List<String>) {
+                for (name in names) {
+                    println(items.contains(name))
+                    println(name in items)
+                    println(name.length in range)
+                }
+            }
+        """)).isEmpty()
+    }
+
+    @Test
+    fun `does not exempt a list literal with a spread argument`() {
+        assertThat(lint("""
+            fun process(items: Array<String>, names: List<String>) {
+                val values = listOf(*items)
+                for (name in names) println(values.contains(name))
+            }
+        """)).hasSize(1)
+    }
+
     private fun lint(code: String, config: Config = Config.empty) =
         LookupInLoop(config).compileAndLintWithContext(environment, code.trimIndent())
 }

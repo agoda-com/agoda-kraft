@@ -124,6 +124,23 @@ class ManualExceptionAssertionTest {
         """)).isEmpty()
     }
 
+    @Test
+    fun `reports Kotlin JUnit fail with a JUnit catch assertion`() {
+        assertThat(lint("""
+            import org.junit.jupiter.api.Assertions.assertEquals
+            import org.junit.jupiter.api.fail
+            fun act() { error("boom") }
+            fun test() {
+                try {
+                    act()
+                    fail("expected")
+                } catch (e: IllegalStateException) {
+                    assertEquals("boom", e.message)
+                }
+            }
+        """)).hasSize(1)
+    }
+
     private fun lint(code: String) =
         ManualExceptionAssertion(Config.empty).compileAndLintWithContext(environment, code.trimIndent())
 }

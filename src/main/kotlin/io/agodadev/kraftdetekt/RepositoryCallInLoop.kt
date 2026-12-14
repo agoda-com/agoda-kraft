@@ -53,7 +53,15 @@ class RepositoryCallInLoop(config: Config) : Rule(config) {
     )
     private val typePatterns: List<String> by config(listOf(".*Repository", ".*Dao", ".*Client", ".*Gateway"))
 
-    private val patterns: List<Regex> by lazy { typePatterns.map { Regex(it) } }
+    private val patterns: List<Regex> by lazy {
+        typePatterns.map { pattern ->
+            try {
+                Regex(pattern)
+            } catch (error: java.util.regex.PatternSyntaxException) {
+                throw IllegalArgumentException("RepositoryCallInLoop: invalid regex in 'typePatterns': $pattern", error)
+            }
+        }
+    }
 
     override fun visitCallExpression(expression: KtCallExpression) {
         super.visitCallExpression(expression)

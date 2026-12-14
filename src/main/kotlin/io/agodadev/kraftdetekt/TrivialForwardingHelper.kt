@@ -23,6 +23,7 @@ import org.jetbrains.kotlin.psi.KtReturnExpression
 import org.jetbrains.kotlin.psi.KtThisExpression
 import org.jetbrains.kotlin.incremental.components.NoLookupLocation
 import org.jetbrains.kotlin.psi.psiUtil.collectDescendantsOfType
+import org.jetbrains.kotlin.resolve.BindingContext
 import org.jetbrains.kotlin.resolve.calls.util.getResolvedCall
 
 private const val TRIVIAL_FORWARDING_HELPER = "'%s' only forwards its parameters to '%s', so readers must follow an extra call to see what runs. Consider calling '%s' directly, or remove '%s' if unused."
@@ -57,6 +58,9 @@ class TrivialForwardingHelper(config: Config) : Rule(config) {
         if (forwarded != parameterNames) return
         if (call.receiverNames()?.none { it in parameterNames } != true) return
         if (!call.call.hasOnlyOneCandidate()) return
+        val wrapperType = bindingContext[BindingContext.FUNCTION, function]?.returnType ?: return
+        val targetType = call.call.getResolvedCall(bindingContext)?.resultingDescriptor?.returnType ?: return
+        if (wrapperType != targetType) return
 
         val references = function.containingKtFile.collectDescendantsOfType<KtNameReferenceExpression>()
             .count { it.getReferencedName() == name && !PsiTreeUtil.isAncestor(function, it, true) }

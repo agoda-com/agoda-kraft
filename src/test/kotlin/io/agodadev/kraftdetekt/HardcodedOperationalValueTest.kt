@@ -134,6 +134,17 @@ class HardcodedOperationalValueTest {
         """)).isEmpty()
     }
 
+    @Test
+    fun `checks the normalized URI host rather than userinfo or a deceptive suffix`() {
+        assertThat(lint("""
+            val allowed = "https://user:secret@SCHEMAS.example.org:443/path"
+            val subdomain = "https://sub.schemas.example.org/path"
+            val deceptive = "https://schemas.example.org.evil.example/path"
+            val malformed = "https://schemas.example.org:bad/path"
+        """, TestConfig("allowedHosts" to listOf("schemas.example.org"))).map { it.entity.location.source.line })
+            .containsExactly(3, 4)
+    }
+
     private fun lint(code: String, config: Config = Config.empty) =
         HardcodedOperationalValue(config).lint(code.trimIndent())
 }

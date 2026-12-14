@@ -53,9 +53,11 @@ class WholeValueAssertion(config: Config) : Rule(config) {
             val checked = statement.checkedValue() ?: return@forEachIndexed
             if (checked in reportedTargets || !checked.isCandidate()) return@forEachIndexed
 
-            val fieldAssertions = statements.drop(index + 1).mapNotNull { next ->
-                next.fieldAssertion(checked)?.let { (field, call) -> field to call }
-            }
+            val fieldAssertions = statements.asSequence().drop(index + 1)
+                .map { it.fieldAssertion(checked) }
+                .takeWhile { it != null }
+                .filterNotNull()
+                .toList()
             if (fieldAssertions.distinctBy { it.first }.size < minFieldAssertions.coerceAtLeast(1)) return@forEachIndexed
 
             reportedTargets += checked
@@ -119,6 +121,8 @@ class WholeValueAssertion(config: Config) : Rule(config) {
     private fun KtExpression.fieldAssertion(target: VariableDescriptor): Pair<String, KtCallExpression>? {
         val call = asCall() ?: return null
         if (call.assertionName() != "assertEquals") return null
+        val descriptor = call.getResolvedCall(bindingContext)?.resultingDescriptor ?: return null
+        if (descriptor.valueParameters.any { it.name.asString() in TOLERANCE_PARAMETERS }) return null
         val arguments = call.valueArguments
         if (arguments.size < 2 || arguments[0].isNamed() || arguments[1].isNamed()) return null
         val actual = arguments[1].getArgumentExpression() as? KtDotQualifiedExpression ?: return null
@@ -138,6 +142,10 @@ class WholeValueAssertion(config: Config) : Rule(config) {
             "org.junit.jupiter.api.Assertions.assertEquals", "kotlin.test.assertEquals" -> "assertEquals"
             else -> null
         }
+    }
+
+    private companion object {
+        val TOLERANCE_PARAMETERS = setOf("absoluteTolerance", "tolerance", "delta")
     }
 
     private fun KtExpression.unwrapNotNullAssertion(): KtExpression =

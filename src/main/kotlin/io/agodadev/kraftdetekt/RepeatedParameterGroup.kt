@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.psi.KtNamedFunction
 import org.jetbrains.kotlin.psi.psiUtil.collectDescendantsOfType
 
 private const val REPEATED_PARAMETER_GROUP = "Parameters (%s) are also declared by '%s', so changes to the group may need updates in several signatures. If they represent one concept, group them into a named data class."
+private const val REPEATED_PARAMETER_GROUPS = "Function '%s' contains repeated parameter groups. Extract a shared type only for a group that represents one concept."
 
 class RepeatedParameterGroup(config: Config) : Rule(config) {
     override val issue = Issue(
@@ -52,17 +53,22 @@ class RepeatedParameterGroup(config: Config) : Rule(config) {
         val shared = windows.filterValues { it.size >= occurrences }
         for (signature in functions) {
             val covered = sortedSetOf<Int>()
-            var first: Signature? = null
+            val origins = mutableSetOf<Signature>()
             for ((window, declaring) in shared) {
                 if (declaring.first() == signature || signature !in declaring) continue
-                first = first ?: declaring.first()
+                origins += declaring.first()
                 signature.parameters.indices.filter { start ->
                     start + size <= signature.parameters.size && signature.parameters.subList(start, start + size) == window
                 }.forEach { start -> covered += start until start + size }
             }
-            val origin = first ?: continue
-            val names = covered.map { signature.function.valueParameters[it].name }
-            val message = REPEATED_PARAMETER_GROUP.format(names.joinToString(), origin.function.name)
+            if (origins.isEmpty()) continue
+            val origin = origins.singleOrNull()
+            val message = if (origin == null) {
+                REPEATED_PARAMETER_GROUPS.format(signature.function.name)
+            } else {
+                val names = covered.map { signature.function.valueParameters[it].name }
+                REPEATED_PARAMETER_GROUP.format(names.joinToString(), origin.function.name)
+            }
             report(
                 CodeSmell(
                     issue,
