@@ -35,7 +35,7 @@ class ManualSemaphoreHandling(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Style,
-        "Use withPermit instead of Semaphore.acquire() with a try/finally release().",
+        "Detects Semaphore.acquire() followed by a try block that releases the semaphore in finally.",
         Debt.FIVE_MINS,
     )
 

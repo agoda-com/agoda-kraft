@@ -23,7 +23,7 @@ class ParallelMapForInMemoryWork(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Performance,
-        "Do not use a parallel map helper for work that only runs in memory.",
+        "Detects configured parallel map helpers whose lambda has no detected suspending or blocking calls.",
         Debt.FIVE_MINS,
     )
 

@@ -44,7 +44,7 @@ class LookupInLoop(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Performance,
-        "Avoid a linear lookup on a collection declared outside a loop; precompute a Set or Map instead.",
+        "Detects linear lookups inside a loop on collections declared outside that loop.",
         Debt.FIVE_MINS,
     )
 

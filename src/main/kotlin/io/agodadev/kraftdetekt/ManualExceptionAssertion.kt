@@ -24,7 +24,7 @@ class ManualExceptionAssertion(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Style,
-        "Use the test framework's exception assertion instead of try/catch with fail().",
+        "Detects tests that use try/catch and fail() to assert an exception.",
         Debt.FIVE_MINS,
     )
 

@@ -23,7 +23,7 @@ class PrivateFileLocalExtension(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Style,
-        "A private extension used once in its file is better as a regular function or a member.",
+        "Detects private top-level extensions with one reference outside their own body in the same file.",
         Debt.FIVE_MINS,
     )
 

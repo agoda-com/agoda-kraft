@@ -24,7 +24,7 @@ class NullableCollectionType(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Style,
-        "Prefer an empty collection to a nullable standard collection type.",
+        "Detects nullable standard collection types in signatures and property declarations.",
         Debt.FIVE_MINS,
     )
 

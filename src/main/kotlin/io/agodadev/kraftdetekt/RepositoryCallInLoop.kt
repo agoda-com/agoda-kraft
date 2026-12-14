@@ -41,7 +41,7 @@ class RepositoryCallInLoop(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Performance,
-        "Avoid one repository or client call per loop iteration; use a batched call instead.",
+        "Detects calls inside loops on configured repository or client types that use a value from the loop.",
         Debt.FIVE_MINS,
     )
 

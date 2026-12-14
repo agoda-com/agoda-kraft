@@ -27,7 +27,7 @@ class RedundantTypeQualification(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Style,
-        "Omit redundant package qualifiers on explicitly imported types in top-level signatures.",
+        "Detects package qualifiers on explicitly imported types in top-level signatures.",
         Debt.FIVE_MINS,
     )
 

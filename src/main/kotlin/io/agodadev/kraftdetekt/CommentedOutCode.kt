@@ -28,7 +28,7 @@ class CommentedOutCode(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Style,
-        "Delete commented-out code; version control keeps the history.",
+        "Detects comments that appear to contain disabled Kotlin code.",
         Debt.FIVE_MINS,
     )
 

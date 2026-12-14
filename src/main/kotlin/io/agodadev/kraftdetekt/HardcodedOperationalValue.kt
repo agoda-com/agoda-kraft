@@ -27,7 +27,7 @@ class HardcodedOperationalValue(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Maintainability,
-        "Move hardcoded URLs and operational values such as timeouts and retries to configuration.",
+        "Detects hardcoded URLs and integer literals in named arguments for settings such as timeouts and retries.",
         Debt.FIVE_MINS,
     )
 

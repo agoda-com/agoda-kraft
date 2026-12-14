@@ -24,7 +24,7 @@ class InterpolatedLogMessage(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Style,
-        "Use '{}' placeholders in SLF4J messages instead of string interpolation or concatenation.",
+        "Detects SLF4J messages built with string interpolation or concatenation.",
         Debt.FIVE_MINS,
     )
 

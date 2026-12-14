@@ -28,7 +28,7 @@ class LogCaughtExceptionWithCause(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.CodeSmell,
-        "Preserve the throwable when logging a caught exception's message with SLF4J.",
+        "Detects SLF4J warn or error calls that log a caught exception's message without a final throwable argument.",
         Debt.FIVE_MINS,
     )
 

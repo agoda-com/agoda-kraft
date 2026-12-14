@@ -22,7 +22,7 @@ class NoTupleReturnInPublicApi(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Style,
-        "Use a named return type instead of Pair or Triple in a public API.",
+        "Detects explicit Pair or Triple return types on public functions in configured API packages.",
         Debt.FIVE_MINS,
     )
 

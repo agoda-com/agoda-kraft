@@ -30,7 +30,7 @@ class TrivialForwardingHelper(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Style,
-        "Call the target directly instead of a private helper that only forwards its parameters.",
+        "Detects private functions that only forward their parameters and have at most one reference in the file.",
         Debt.FIVE_MINS,
     )
 

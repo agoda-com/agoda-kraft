@@ -29,7 +29,7 @@ class WeakCollectionAssertion(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Style,
-        "Assert the exact content of a collection instead of only whether it is empty or contains a fragment.",
+        "Detects boolean assertions that check collection emptiness or search joined elements for a text fragment.",
         Debt.FIVE_MINS,
     )
 

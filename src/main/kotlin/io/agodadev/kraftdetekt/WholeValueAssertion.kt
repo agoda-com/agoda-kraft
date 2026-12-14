@@ -36,7 +36,7 @@ class WholeValueAssertion(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Style,
-        "Assert the whole value against an expected object instead of one field at a time.",
+        "Detects several property assertions on the same data class value after an assertNotNull check.",
         Debt.FIVE_MINS,
     )
 

@@ -27,7 +27,7 @@ class RedundantReturnVariable(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Style,
-        "Return the expression directly instead of storing it in a variable that is returned immediately.",
+        "Detects a local val whose only use is as the immediately returned result.",
         Debt.FIVE_MINS,
     )
 
