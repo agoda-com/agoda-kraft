@@ -27,7 +27,7 @@ class RedundantTypeQualification(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Style,
-        "Detects package qualifiers on explicitly imported types in top-level signatures.",
+        "AG003: This rule detects package qualifiers on explicitly imported types in top-level signatures. see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG003.md",
         Debt.FIVE_MINS,
     )
 

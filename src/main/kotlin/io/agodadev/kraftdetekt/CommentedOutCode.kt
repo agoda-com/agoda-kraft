@@ -18,6 +18,8 @@ import org.jetbrains.kotlin.psi.KtNamedFunction
 import org.jetbrains.kotlin.psi.KtPsiFactory
 import org.jetbrains.kotlin.psi.psiUtil.collectDescendantsOfType
 
+private const val COMMENTED_OUT_CODE = "This comment looks like disabled Kotlin code, which can drift out of date because it is not compiled or tested. Remove it if obsolete and use version control to recover it if needed."
+
 /**
  * Heuristic detector for commented-out Kotlin code.
  *
@@ -28,7 +30,7 @@ class CommentedOutCode(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Style,
-        "Detects comments that appear to contain disabled Kotlin code.",
+        "AG017: This rule detects comments that appear to contain disabled Kotlin code. see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG017.md",
         Debt.FIVE_MINS,
     )
 
@@ -50,8 +52,7 @@ class CommentedOutCode(config: Config) : Rule(config) {
         for (run in runs) {
             val lines = run.flatMap { it.contentLines() }.map { it.trim() }.filter { it.isNotEmpty() }
             if (lines.size < minLines || !isCommentedOutCode(file, lines)) continue
-            val message = "This comment looks like disabled Kotlin code, which can drift out of date because it is not compiled or tested. Remove it if obsolete and use version control to recover it if needed."
-            report(CodeSmell(issue, Entity.from(run.first()), message.withRuleGuide("AG017")))
+            report(CodeSmell(issue, Entity.from(run.first()), COMMENTED_OUT_CODE.withRuleGuide("AG017")))
         }
     }
 

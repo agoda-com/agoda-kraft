@@ -41,7 +41,7 @@ class RepositoryCallInLoop(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Performance,
-        "Detects calls inside loops on configured repository or client types that use a value from the loop.",
+        "AG012: This rule detects calls inside loops on configured repository or client types that use a value from the loop. see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG012.md",
         Debt.FIVE_MINS,
     )
 

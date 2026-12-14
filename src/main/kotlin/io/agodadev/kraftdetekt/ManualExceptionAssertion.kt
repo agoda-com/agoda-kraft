@@ -24,7 +24,7 @@ class ManualExceptionAssertion(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Style,
-        "Detects tests that use try/catch and fail() to assert an exception.",
+        "AG002: This rule detects tests that use try/catch and fail() to assert an exception. see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG002.md",
         Debt.FIVE_MINS,
     )
 

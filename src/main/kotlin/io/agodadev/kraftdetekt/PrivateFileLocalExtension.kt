@@ -23,7 +23,7 @@ class PrivateFileLocalExtension(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Style,
-        "Detects private top-level extensions with one reference outside their own body in the same file.",
+        "AG020: This rule detects private top-level extensions with one reference outside their own body in the same file. see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG020.md",
         Debt.FIVE_MINS,
     )
 

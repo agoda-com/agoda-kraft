@@ -30,12 +30,14 @@ import org.jetbrains.kotlin.resolve.scopes.receivers.ExpressionReceiver
 import org.jetbrains.kotlin.resolve.scopes.receivers.ImplicitReceiver
 import org.jetbrains.kotlin.resolve.scopes.receivers.ReceiverValue
 
+private const val MANUAL_SEMAPHORE_HANDLING = "This code pairs acquire() with a manual release() in finally. Use withPermit around the protected work to keep the permit lifecycle in one place and release it automatically, even on failure."
+
 @RequiresTypeResolution
 class ManualSemaphoreHandling(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Style,
-        "Detects Semaphore.acquire() followed by a try block that releases the semaphore in finally.",
+        "AG008: This rule detects Semaphore.acquire() followed by a try block that releases the semaphore in finally. see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG008.md",
         Debt.FIVE_MINS,
     )
 
@@ -57,8 +59,7 @@ class ManualSemaphoreHandling(config: Config) : Rule(config) {
         // earlier ones in `withPermit` would release a permit the caller may expect to keep holding.
         if (following.take(tryIndex).any { it.isAcquireOn(receiver) }) return
 
-        val message = "This code pairs acquire() with a manual release() in finally. Use withPermit around the protected work to keep the permit lifecycle in one place and release it automatically, even on failure."
-        report(CodeSmell(issue, Entity.from(expression), message.withRuleGuide("AG008")))
+        report(CodeSmell(issue, Entity.from(expression), MANUAL_SEMAPHORE_HANDLING.withRuleGuide("AG008")))
     }
 
     private fun KtTryExpression.releases(receiver: List<DeclarationDescriptor>?): Boolean =

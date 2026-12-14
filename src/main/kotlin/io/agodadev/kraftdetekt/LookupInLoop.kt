@@ -44,7 +44,7 @@ class LookupInLoop(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Performance,
-        "Detects linear lookups inside a loop on collections declared outside that loop.",
+        "AG011: This rule detects linear lookups inside a loop on collections declared outside that loop. see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG011.md",
         Debt.FIVE_MINS,
     )
 

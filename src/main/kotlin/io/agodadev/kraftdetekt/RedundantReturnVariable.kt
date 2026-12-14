@@ -27,7 +27,7 @@ class RedundantReturnVariable(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Style,
-        "Detects a local val whose only use is as the immediately returned result.",
+        "AG016: This rule detects a local val whose only use is as the immediately returned result. see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG016.md",
         Debt.FIVE_MINS,
     )
 

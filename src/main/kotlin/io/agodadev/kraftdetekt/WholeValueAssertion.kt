@@ -36,7 +36,7 @@ class WholeValueAssertion(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Style,
-        "Detects several property assertions on the same data class value after an assertNotNull check.",
+        "AG010: This rule detects several property assertions on the same data class value after an assertNotNull check. see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG010.md",
         Debt.FIVE_MINS,
     )
 

@@ -21,7 +21,7 @@ class DecimalToDoubleToString(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Defect,
-        "Detects BigDecimal values converted to Double or Float before conversion to text.",
+        "AG009: This rule detects BigDecimal values converted to Double or Float before conversion to text. see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG009.md",
         Debt.FIVE_MINS,
     )
 

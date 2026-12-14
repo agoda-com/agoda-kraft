@@ -24,7 +24,7 @@ class InterpolatedLogMessage(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Style,
-        "Detects SLF4J messages built with string interpolation or concatenation.",
+        "AG007: This rule detects SLF4J messages built with string interpolation or concatenation. see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG007.md",
         Debt.FIVE_MINS,
     )
 

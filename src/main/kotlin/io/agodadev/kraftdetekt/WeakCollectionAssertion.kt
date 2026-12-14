@@ -24,12 +24,16 @@ import org.jetbrains.kotlin.resolve.descriptorUtil.fqNameSafe
 import org.jetbrains.kotlin.types.KotlinType
 import org.jetbrains.kotlin.types.typeUtil.supertypes
 
+private const val NON_EMPTY_ASSERTION = "This assertion checks only whether the collection has elements. If you expect specific values, the wrong elements can still pass. Compare the expected contents with assertEquals or assertContentEquals."
+private const val EMPTY_ASSERTION = "This assertion checks a boolean for emptiness, so it does not show the actual elements on failure. Compare the expected contents with assertEquals or assertContentEquals."
+private const val JOINED_TEXT_ASSERTION = "This assertion searches joinToString() output, so it can match part of an element rather than an exact value. Assert the collection contents directly with assertEquals or assertContentEquals."
+
 @RequiresTypeResolution
 class WeakCollectionAssertion(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Style,
-        "Detects boolean assertions that check collection emptiness or search joined elements for a text fragment.",
+        "AG006: This rule detects boolean assertions that check collection emptiness or search joined elements for a text fragment. see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG006.md",
         Debt.FIVE_MINS,
     )
 
@@ -59,7 +63,7 @@ class WeakCollectionAssertion(config: Config) : Rule(config) {
         val name = (call.calleeExpression as? KtNameReferenceExpression)?.getReferencedName()
         if (name != "isNotEmpty" && name != "isEmpty") return null
         if (call.getResolvedCall(bindingContext) == null || !receiverExpression.isCollectionLike()) return null
-        return if (name == "isNotEmpty") NON_EMPTY_ADVICE else EMPTY_ADVICE
+        return if (name == "isNotEmpty") NON_EMPTY_ASSERTION else EMPTY_ASSERTION
     }
 
     private fun KtBinaryExpression.sizeAdvice(): String? {
@@ -80,8 +84,8 @@ class WeakCollectionAssertion(config: Config) : Rule(config) {
         return when {
             (comparison == KtTokens.GT && number == 0) ||
                 (comparison == KtTokens.GTEQ && number == 1) ||
-                (comparison == KtTokens.EXCLEQ && number == 0) -> NON_EMPTY_ADVICE
-            comparison == KtTokens.EQEQ && number == 0 -> EMPTY_ADVICE
+                (comparison == KtTokens.EXCLEQ && number == 0) -> NON_EMPTY_ASSERTION
+            comparison == KtTokens.EQEQ && number == 0 -> EMPTY_ASSERTION
             else -> null
         }
     }
@@ -97,7 +101,7 @@ class WeakCollectionAssertion(config: Config) : Rule(config) {
         if (join.getResolvedCall(bindingContext)?.resultingDescriptor?.fqNameSafe?.asString() != "kotlin.collections.joinToString") {
             return null
         }
-        return JOINED_ADVICE
+        return JOINED_TEXT_ASSERTION
     }
 
     private fun KtExpression.isCollectionLike(): Boolean {
@@ -145,9 +149,5 @@ class WeakCollectionAssertion(config: Config) : Rule(config) {
             "kotlin.LongArray",
             "kotlin.ShortArray",
         )
-
-        const val NON_EMPTY_ADVICE = "This assertion checks only whether the collection has elements. If you expect specific values, the wrong elements can still pass. Compare the expected contents with assertEquals or assertContentEquals."
-        const val EMPTY_ADVICE = "This assertion checks a boolean for emptiness, so it does not show the actual elements on failure. Compare the expected contents with assertEquals or assertContentEquals."
-        const val JOINED_ADVICE = "This assertion searches joinToString() output, so it can match part of an element rather than an exact value. Assert the collection contents directly with assertEquals or assertContentEquals."
     }
 }

@@ -18,7 +18,7 @@ class RepeatedParameterGroup(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Maintainability,
-        "Detects groups of consecutive parameters repeated across functions in the same file.",
+        "AG019: This rule detects groups of consecutive parameters repeated across functions in the same file. see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG019.md",
         Debt.FIVE_MINS,
     )
 

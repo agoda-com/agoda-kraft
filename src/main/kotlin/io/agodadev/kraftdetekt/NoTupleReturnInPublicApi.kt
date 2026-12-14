@@ -22,7 +22,7 @@ class NoTupleReturnInPublicApi(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Style,
-        "Detects explicit Pair or Triple return types on public functions in configured API packages.",
+        "AG005: This rule detects explicit Pair or Triple return types on public functions in configured API packages. see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG005.md",
         Debt.FIVE_MINS,
     )
 

@@ -24,7 +24,7 @@ class NullableCollectionType(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Style,
-        "Detects nullable standard collection types in signatures and property declarations.",
+        "AG014: This rule detects nullable standard collection types in signatures and property declarations. see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG014.md",
         Debt.FIVE_MINS,
     )
 

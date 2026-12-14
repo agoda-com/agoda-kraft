@@ -19,6 +19,8 @@ import org.jetbrains.kotlin.psi.KtStringTemplateExpression
 import org.jetbrains.kotlin.psi.KtValueArgument
 import org.jetbrains.kotlin.psi.psiUtil.getStrictParentOfType
 
+private const val HARDCODED_URL = "This hardcoded URL ties the endpoint to the code. Read it from configuration so deployments can change the endpoint without changing code."
+
 /**
  * Reports URL string literals and integer literals passed as operational named arguments (timeouts, retries and
  * similar) so they can move to configuration. Restrict it to production sources with the rule's `excludes`.
@@ -27,7 +29,7 @@ class HardcodedOperationalValue(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Maintainability,
-        "Detects hardcoded URLs and integer literals in named arguments for settings such as timeouts and retries.",
+        "AG018: This rule detects hardcoded URLs and integer literals in named arguments for settings such as timeouts and retries. see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG018.md",
         Debt.FIVE_MINS,
     )
 
@@ -57,8 +59,7 @@ class HardcodedOperationalValue(config: Config) : Rule(config) {
         if (property != null && property.hasModifier(KtTokens.CONST_KEYWORD)) return
         // The literal is deliberately not echoed: URLs can carry credentials or tokens that would reach CI logs and
         // reports. The finding's location identifies the literal.
-        val message = "This hardcoded URL ties the endpoint to the code. Read it from configuration so deployments can change the endpoint without changing code."
-        report(CodeSmell(issue, Entity.from(expression), message.withRuleGuide("AG018")))
+        report(CodeSmell(issue, Entity.from(expression), HARDCODED_URL.withRuleGuide("AG018")))
     }
 
     override fun visitArgument(argument: KtValueArgument) {

@@ -28,7 +28,7 @@ class LogCaughtExceptionWithCause(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.CodeSmell,
-        "Detects SLF4J warn or error calls that log a caught exception's message without a final throwable argument.",
+        "AG004: This rule detects SLF4J warn or error calls that log a caught exception's message without a final throwable argument. see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG004.md",
         Debt.FIVE_MINS,
     )
 

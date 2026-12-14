@@ -23,7 +23,7 @@ class ParallelMapForInMemoryWork(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Performance,
-        "Detects configured parallel map helpers whose lambda has no detected suspending or blocking calls.",
+        "AG013: This rule detects configured parallel map helpers whose lambda has no detected suspending or blocking calls. see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG013.md",
         Debt.FIVE_MINS,
     )
 

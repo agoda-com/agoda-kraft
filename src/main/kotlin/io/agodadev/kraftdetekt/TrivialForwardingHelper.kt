@@ -30,7 +30,7 @@ class TrivialForwardingHelper(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Style,
-        "Detects private functions that only forward their parameters and have at most one reference in the file.",
+        "AG015: This rule detects private functions that only forward their parameters and have at most one reference in the file. see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG015.md",
         Debt.FIVE_MINS,
     )
 
