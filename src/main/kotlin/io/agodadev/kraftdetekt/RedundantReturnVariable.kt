@@ -54,8 +54,7 @@ class RedundantReturnVariable(config: Config) : Rule(config) {
             .count { it.getReferencedName() == name }
         if (references != 1) return
 
-        val message = "'$name' is used only as the result, so the temporary adds a step between the expression and " +
-            "the returned value. Use the initializer directly if the name does not clarify the result."
+        val message = "'$name' is used only as the result, so the temporary adds a step between the expression and the returned value. Use the initializer directly if the name does not clarify the result."
         report(CodeSmell(issue, Entity.from(declaration), message.withRuleGuide("AG016")))
     }
 

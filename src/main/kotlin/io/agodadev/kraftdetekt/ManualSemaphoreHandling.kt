@@ -57,8 +57,7 @@ class ManualSemaphoreHandling(config: Config) : Rule(config) {
         // earlier ones in `withPermit` would release a permit the caller may expect to keep holding.
         if (following.take(tryIndex).any { it.isAcquireOn(receiver) }) return
 
-        val message = "This code pairs acquire() with a manual release() in finally. Use withPermit around the " +
-            "protected work to keep the permit lifecycle in one place and release it automatically, even on failure."
+        val message = "This code pairs acquire() with a manual release() in finally. Use withPermit around the protected work to keep the permit lifecycle in one place and release it automatically, even on failure."
         report(CodeSmell(issue, Entity.from(expression), message.withRuleGuide("AG008")))
     }
 

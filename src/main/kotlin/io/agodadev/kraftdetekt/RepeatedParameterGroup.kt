@@ -60,9 +60,7 @@ class RepeatedParameterGroup(config: Config) : Rule(config) {
             }
             val origin = first ?: continue
             val names = covered.map { signature.function.valueParameters[it].name }
-            val message = "Parameters (${names.joinToString()}) are also declared by '${origin.function.name}', " +
-                "so changes to the group may need updates in several signatures. If they represent one concept, " +
-                "group them into a named data class."
+            val message = "Parameters (${names.joinToString()}) are also declared by '${origin.function.name}', so changes to the group may need updates in several signatures. If they represent one concept, group them into a named data class."
             report(
                 CodeSmell(
                     issue,

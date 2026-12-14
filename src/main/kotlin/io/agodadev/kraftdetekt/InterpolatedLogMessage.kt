@@ -42,8 +42,7 @@ class InterpolatedLogMessage(config: Config) : Rule(config) {
             ?.getOrNull(messageIndex)?.arguments?.singleOrNull()?.getArgumentExpression() ?: return
         if (!message.isBuiltAtRuntime()) return
 
-        val advice = "This SLF4J $level call builds its message before checking whether the log level is enabled. " +
-            "Use '{}' placeholders and pass the values as separate arguments so SLF4J can skip formatting disabled logs."
+        val advice = "This SLF4J $level call builds its message before checking whether the log level is enabled. Use '{}' placeholders and pass the values as separate arguments so SLF4J can skip formatting disabled logs."
         report(CodeSmell(issue, Entity.from(expression), advice.withRuleGuide("AG007")))
     }
 

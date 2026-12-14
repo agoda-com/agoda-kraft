@@ -45,8 +45,7 @@ class RedundantTypeQualification(config: Config) : Rule(config) {
             .singleOrNull { !it.isAllUnder && it.importedName == shortName } ?: return
         if (explicitImport.hasAlias() || explicitImport.fqName != target.fqNameSafe) return
 
-        val message = "This signature qualifies '${reference.text}' with its package even though the type is " +
-            "already imported. Use the short name to keep the signature readable without changing the type."
+        val message = "This signature qualifies '${reference.text}' with its package even though the type is already imported. Use the short name to keep the signature readable without changing the type."
         report(CodeSmell(issue, Entity.from(type), message.withRuleGuide("AG003")))
     }
 
