@@ -31,14 +31,14 @@ import org.jetbrains.kotlin.types.KotlinType
 import org.jetbrains.kotlin.types.typeUtil.makeNotNullable
 import org.jetbrains.kotlin.types.typeUtil.supertypes
 
-private const val LINEAR_LOOKUP_IN_LOOP = "Linear lookup '%s' can scan '%s' on each loop iteration, so the work grows with both collection sizes. Consider building a Set for membership checks or a Map for key-based lookups before the loop."
+private const val LINEAR_LOOKUP_IN_LOOP = "'%s' scans '%s' on every loop iteration, so the cost grows with the size of both collections. Build a Set or Map (for example with associateBy) before the loop and look values up there."
 
 @RequiresTypeResolution
 class LookupInLoop(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Performance,
-        "AG011: This rule detects linear lookups inside a loop on collections declared outside that loop. see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG011.md",
+        "A linear lookup on an outer collection inside a loop costs time in proportion to both sizes. Build a Set or Map before the loop.".withRuleGuide("AG011"),
         Debt.FIVE_MINS,
     )
 

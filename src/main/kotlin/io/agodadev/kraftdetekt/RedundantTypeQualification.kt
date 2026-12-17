@@ -22,14 +22,14 @@ import org.jetbrains.kotlin.psi.psiUtil.getNonStrictParentOfType
 import org.jetbrains.kotlin.resolve.BindingContext
 import org.jetbrains.kotlin.resolve.descriptorUtil.fqNameSafe
 
-private const val REDUNDANT_TYPE_QUALIFICATION = "This signature qualifies '%s' with its package even though the type is already imported. Use the short name to keep the signature readable without changing the type."
+private const val REDUNDANT_TYPE_QUALIFICATION = "'%s' is written with its package even though it is imported, which adds noise to the signature. Use the short name; the type stays the same."
 
 @RequiresTypeResolution
 class RedundantTypeQualification(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Style,
-        "AG003: This rule detects package qualifiers on explicitly imported types in top-level signatures. see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG003.md",
+        "Writing an imported type with its package adds noise to signatures. Use the short name.".withRuleGuide("AG003"),
         Debt.FIVE_MINS,
     )
 

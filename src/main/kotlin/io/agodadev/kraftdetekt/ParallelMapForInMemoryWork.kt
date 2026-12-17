@@ -20,14 +20,14 @@ import org.jetbrains.kotlin.psi.psiUtil.collectDescendantsOfType
 import org.jetbrains.kotlin.resolve.calls.util.getResolvedCall
 import org.jetbrains.kotlin.resolve.descriptorUtil.fqNameSafe
 
-private const val PARALLEL_MAP_FOR_IN_MEMORY_WORK = "The lambda passed to '%s' has no recognized suspending or blocking calls. Review whether this workload benefits from parallel execution."
+private const val PARALLEL_MAP_FOR_IN_MEMORY_WORK = "The lambda passed to '%s' does only simple in-memory work, so running it in parallel can cost more than the work itself. Keep it parallel only if the collection size and per-item cost justify it."
 
 @RequiresTypeResolution
 class ParallelMapForInMemoryWork(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Performance,
-        "AG013: This rule detects configured parallel map helpers whose lambda has no detected suspending or blocking calls. see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG013.md",
+        "A parallel map over cheap in-memory work can spend more on coordination than it saves. Check whether parallelism pays off.".withRuleGuide("AG013"),
         Debt.FIVE_MINS,
     )
 

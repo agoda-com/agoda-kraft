@@ -30,14 +30,14 @@ import org.jetbrains.kotlin.resolve.scopes.receivers.ExpressionReceiver
 import org.jetbrains.kotlin.resolve.scopes.receivers.ImplicitReceiver
 import org.jetbrains.kotlin.resolve.scopes.receivers.ReceiverValue
 
-private const val MANUAL_SEMAPHORE_HANDLING = "This code pairs acquire() with a manual release() in finally. Use withPermit around the protected work to keep the permit lifecycle in one place and release it automatically, even on failure."
+private const val MANUAL_SEMAPHORE_HANDLING = "acquire() is paired with a manual release() in finally, so an exception between the two, or a later edit, can leak the permit. Wrap the protected work in withPermit { } instead."
 
 @RequiresTypeResolution
 class ManualSemaphoreHandling(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Style,
-        "AG008: This rule detects Semaphore.acquire() followed by a try block that releases the semaphore in finally. see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG008.md",
+        "A manual release() in finally after Semaphore.acquire() can leak a permit. Use withPermit.".withRuleGuide("AG008"),
         Debt.FIVE_MINS,
     )
 

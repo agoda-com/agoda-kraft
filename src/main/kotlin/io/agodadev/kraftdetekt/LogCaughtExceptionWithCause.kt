@@ -23,14 +23,14 @@ import org.jetbrains.kotlin.types.checker.KotlinTypeChecker
 import org.jetbrains.kotlin.types.typeUtil.builtIns
 import org.jetbrains.kotlin.types.typeUtil.makeNotNullable
 
-private const val CAUGHT_EXCEPTION_WITHOUT_THROWABLE = "This SLF4J %s call logs the message from '%s' without a throwable as the final argument, so the log won't show where the exception was thrown. Pass '%s' as the final argument to include its stack trace."
+private const val CAUGHT_EXCEPTION_WITHOUT_THROWABLE = "This SLF4J %s call logs only the message of '%s', so the stack trace that shows where it failed is lost. Pass '%s' as the last logger argument."
 
 @RequiresTypeResolution
 class LogCaughtExceptionWithCause(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.CodeSmell,
-        "AG004: This rule detects SLF4J warn or error calls that log a caught exception's message without a final throwable argument. see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG004.md",
+        "Logging a caught exception's message without the exception loses the stack trace. Pass the exception as the last SLF4J argument.".withRuleGuide("AG004"),
         Debt.FIVE_MINS,
     )
 

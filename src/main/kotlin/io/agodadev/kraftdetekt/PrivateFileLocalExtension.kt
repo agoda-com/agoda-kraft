@@ -15,7 +15,7 @@ import org.jetbrains.kotlin.psi.KtNamedFunction
 import org.jetbrains.kotlin.psi.psiUtil.collectDescendantsOfType
 import org.jetbrains.kotlin.resolve.BindingContext
 
-private const val SINGLE_USE_PRIVATE_EXTENSION = "Private extension '%s' has one reference in this file. Extension syntax can make the call look like part of the receiver's API even though it is file-local. Consider a regular helper or inline the code if that makes the call easier to follow."
+private const val SINGLE_USE_PRIVATE_EXTENSION = "Private extension '%s' is used once in this file, so readers have to jump to it and may take it for part of the receiver's API. Inline it or make it a regular function."
 
 /** Reports a top-level private extension function with exactly one resolved reference outside its body. */
 @RequiresTypeResolution
@@ -23,7 +23,7 @@ class PrivateFileLocalExtension(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Style,
-        "AG020: This rule detects private top-level extensions with one reference outside their own body in the same file. see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG020.md",
+        "A private extension used once makes readers jump to it and looks like part of the receiver's API. Inline it or use a regular function.".withRuleGuide("AG020"),
         Debt.FIVE_MINS,
     )
 

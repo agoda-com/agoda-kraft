@@ -31,14 +31,14 @@ import org.jetbrains.kotlin.resolve.descriptorUtil.fqNameSafe
 import org.jetbrains.kotlin.types.KotlinType
 import org.jetbrains.kotlin.types.typeUtil.supertypes
 
-private const val SEPARATE_FIELD_ASSERTIONS = "This test checks %s properties of '%s' separately, so a failure shows only the first mismatch. Compare it with an expected object using assertEquals to see both whole values."
+private const val SEPARATE_FIELD_ASSERTIONS = "This test asserts %s properties of '%s' one at a time, so a failure shows only the first wrong field. Build the expected object and compare the whole value with assertEquals."
 
 @RequiresTypeResolution
 class WholeValueAssertion(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Style,
-        "AG010: This rule detects several property assertions on the same data class value after an assertNotNull check. see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG010.md",
+        "Asserting a value's properties one at a time shows only the first mismatch. Compare the whole value with assertEquals.".withRuleGuide("AG010"),
         Debt.FIVE_MINS,
     )
 

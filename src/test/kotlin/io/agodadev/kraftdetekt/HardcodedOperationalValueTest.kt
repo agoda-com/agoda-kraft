@@ -26,9 +26,9 @@ class HardcodedOperationalValueTest {
         val message = findings.first().message
         assertThat(message)
             .startsWith("AG018: ")
-            .endsWith(" see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG018.md")
-        assertThat(message.substringBeforeLast(" see "))
-            .contains("Read the endpoint from configuration if it needs to vary by deployment.")
+            .endsWith(" See https://agoda-com.github.io/agoda-kraft/AG018/")
+        assertThat(message.substringBeforeLast(" See "))
+            .contains("pointing at another environment needs a code change", "Read it from configuration")
             .doesNotContain("api.example.com", "https")
     }
 
@@ -54,8 +54,8 @@ class HardcodedOperationalValueTest {
         assertThat(findings.map { it.message }).hasSize(4)
         assertThat(findings.first().message)
             .startsWith("AG018: ")
-            .contains("timeoutMs", "5000", "Read it from configuration if it needs operational tuning.")
-            .endsWith(" see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG018.md")
+            .contains("'timeoutMs = 5000' is hardcoded", "Read it from configuration.")
+            .endsWith(" See https://agoda-com.github.io/agoda-kraft/AG018/")
     }
 
     @Test

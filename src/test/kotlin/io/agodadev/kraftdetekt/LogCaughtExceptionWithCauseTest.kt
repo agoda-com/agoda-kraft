@@ -27,12 +27,12 @@ class LogCaughtExceptionWithCauseTest {
 
         assertThat(findings.map { it.entity.location.source.line }).containsExactly(8, 9, 10)
         assertThat(findings[0].issue.description)
-            .startsWith("AG004: This rule detects SLF4J warn or error calls")
-            .endsWith(" see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG004.md")
+            .startsWith("AG004: Logging a caught exception's message without the exception loses the stack trace.")
+            .endsWith(" See https://agoda-com.github.io/agoda-kraft/AG004/")
         assertThat(findings[0].message)
             .startsWith("AG004: ")
-            .contains("SLF4J error", "'error'", "where the exception was thrown", "final argument", "stack trace")
-            .endsWith(" see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG004.md")
+            .contains("SLF4J error", "'error'", "where it failed", "last logger argument", "stack trace")
+            .endsWith(" See https://agoda-com.github.io/agoda-kraft/AG004/")
         assertThat(findings[1].message).contains("SLF4J warn", "'error'")
     }
 

@@ -24,15 +24,15 @@ import org.jetbrains.kotlin.resolve.descriptorUtil.fqNameSafe
 import org.jetbrains.kotlin.types.KotlinType
 import org.jetbrains.kotlin.types.typeUtil.supertypes
 
-private const val COLLECTION_EMPTINESS = "This assertion checks collection emptiness. Assert specific elements only when they are part of the behavior under test."
-private const val JOINED_TEXT_ASSERTION = "This assertion searches joinToString() output, so it can match part of an element rather than an exact value. Assert the collection contents directly with assertEquals or assertContentEquals."
+private const val COLLECTION_EMPTINESS = "This assertion only checks whether the collection is empty, so it passes even when the elements are wrong. Assert the expected elements with assertEquals, unless emptiness is what the test is about."
+private const val JOINED_TEXT_ASSERTION = "This assertion searches joinToString() output, so it also passes when the text matches only part of an element. Assert the elements with assertEquals or assertContentEquals."
 
 @RequiresTypeResolution
 class WeakCollectionAssertion(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Style,
-        "AG006: This rule detects boolean assertions that check collection emptiness or search joined elements for a text fragment. see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG006.md",
+        "A test assertion that only checks emptiness, or searches joined text, passes when the elements are wrong. Assert the expected elements.".withRuleGuide("AG006"),
         Debt.FIVE_MINS,
     )
 

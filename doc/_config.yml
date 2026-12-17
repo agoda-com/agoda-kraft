@@ -1,0 +1,13 @@
+title: Agoda Kraft
+description: Detekt rules for Kotlin. Each rule's guide explains what it flags, why, and how to fix it.
+url: https://agoda-com.github.io
+baseurl: /agoda-kraft
+# AG018.md is served at /AG018/. Finding messages link to these URLs (see RuleGuide.kt), so keep them stable.
+permalink: pretty
+optional_front_matter:
+  remove_originals: true
+# The theme's "Improve this page" link is built from these, so point it at doc/ on main.
+github:
+  source:
+    branch: main
+    path: /doc

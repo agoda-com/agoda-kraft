@@ -19,14 +19,14 @@ import org.jetbrains.kotlin.resolve.BindingContext
 import org.jetbrains.kotlin.resolve.calls.util.getResolvedCall
 import org.jetbrains.kotlin.resolve.descriptorUtil.fqNameSafe
 
-private const val EAGER_LOG_FORMATTING = "The SLF4J %s message uses interpolation or concatenation. Use '{}' placeholders and separate arguments to defer message formatting."
+private const val EAGER_LOG_FORMATTING = "This SLF4J %s message is built with a string template or '+', so it is formatted even when %s logging is off, and log tools can't group it by template. Use '{}' placeholders and pass the values as arguments."
 
 @RequiresTypeResolution
 class InterpolatedLogMessage(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Style,
-        "AG007: This rule detects SLF4J messages built with string interpolation or concatenation. see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG007.md",
+        "An SLF4J message built with a string template or '+' is formatted even when the level is off, and can't be grouped by template. Use '{}' placeholders.".withRuleGuide("AG007"),
         Debt.FIVE_MINS,
     )
 
@@ -44,7 +44,7 @@ class InterpolatedLogMessage(config: Config) : Rule(config) {
             ?.getOrNull(messageIndex)?.arguments?.singleOrNull()?.getArgumentExpression() ?: return
         if (!message.isBuiltAtRuntime()) return
 
-        val advice = EAGER_LOG_FORMATTING.format(level)
+        val advice = EAGER_LOG_FORMATTING.format(level, level)
         report(CodeSmell(issue, Entity.from(expression), advice.withRuleGuide("AG007")))
     }
 

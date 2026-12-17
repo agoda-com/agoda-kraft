@@ -14,14 +14,14 @@ import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.KtNamedFunction
 import org.jetbrains.kotlin.psi.psiUtil.collectDescendantsOfType
 
-private const val REPEATED_PARAMETER_GROUP = "Parameters (%s) are also declared by '%s', so changes to the group may need updates in several signatures. If they represent one concept, group them into a named data class."
-private const val REPEATED_PARAMETER_GROUPS = "Function '%s' contains repeated parameter groups. Extract a shared type only for a group that represents one concept."
+private const val REPEATED_PARAMETER_GROUP = "Parameters (%s) are also declared by '%s', so changing the group means editing every signature. If they belong together, pass them as one data class."
+private const val REPEATED_PARAMETER_GROUPS = "'%s' repeats parameter groups from other functions in this file, so changing a group means editing every signature. Pass parameters that belong together as one data class."
 
 class RepeatedParameterGroup(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Maintainability,
-        "AG019: This rule detects groups of consecutive parameters repeated across functions in the same file. see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG019.md",
+        "The same parameter group repeated across functions has to be changed in every signature. Pass it as one data class.".withRuleGuide("AG019"),
         Debt.FIVE_MINS,
     )
 

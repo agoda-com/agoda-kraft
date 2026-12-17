@@ -26,7 +26,7 @@ class DecimalToDoubleToStringTest {
         assertThat(findings.first().issue.id).isEqualTo("DecimalToDoubleToString")
         assertThat(findings.map { it.message }).containsExactlyElementsOf(
             listOf("toDouble", "toFloat", "toDouble", "toDouble").map { conversion ->
-                "AG009: Calling $conversion() on a BigDecimal before toString() can round the value, so the resulting text may differ from the original decimal. Use toPlainString() or format the BigDecimal directly. see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG009.md"
+                "AG009: Calling $conversion() on a BigDecimal before toString() can round it or print 1.0E7, so the text no longer matches the decimal. Use toPlainString() or a decimal formatter. See https://agoda-com.github.io/agoda-kraft/AG009/"
             },
         )
     }

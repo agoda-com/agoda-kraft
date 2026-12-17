@@ -47,7 +47,7 @@ class IgnoredReturnValueRuleTest(private val env: KotlinCoreEnvironment) {
         )
         findings.forEach { finding ->
             assertThat(finding.message).isEqualTo(
-                "AG001: The return value of this function call is ignored. see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG001.md",
+                "AG001: The result of this call is thrown away, so an error, status or new value it returns is lost. Use the result, or suppress the finding if the call is only for its side effect. See https://agoda-com.github.io/agoda-kraft/AG001/",
             )
         }
     }

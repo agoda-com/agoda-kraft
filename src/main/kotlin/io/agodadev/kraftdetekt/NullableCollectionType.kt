@@ -19,14 +19,14 @@ import org.jetbrains.kotlin.psi.KtTypeReference
 import org.jetbrains.kotlin.resolve.BindingContext
 import org.jetbrains.kotlin.resolve.descriptorUtil.fqNameSafe
 
-private const val NULLABLE_COLLECTION_TYPE = "%s is a nullable %s, so callers may have to handle both null and empty. Use a non-null collection and represent no elements with an empty value unless 'not provided' and 'empty' mean different things."
+private const val NULLABLE_COLLECTION_TYPE = "%s is a nullable %s, so every caller has to handle both null and empty. Use a non-null collection and return an empty one, unless null means something different from empty."
 
 @RequiresTypeResolution
 class NullableCollectionType(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Style,
-        "AG014: This rule detects nullable standard collection types in signatures and property declarations. see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG014.md",
+        "A nullable collection makes every caller handle both null and empty. Use a non-null collection and an empty value for none.".withRuleGuide("AG014"),
         Debt.FIVE_MINS,
     )
 

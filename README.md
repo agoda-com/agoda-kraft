@@ -31,6 +31,8 @@ Agoda Kraft provides custom [Detekt](https://detekt.dev/) rules for Kotlin. Keep
 
 Rules marked heuristic cannot see the whole program (sizes, intent, other files), so expect some false positives and false negatives. Run them in a non-blocking mode first and review the findings before enforcing them. Each rule's document lists what it deliberately does not flag.
 
+Each finding says what is wrong, why it matters, and what to change, then links to the rule's guide on [GitHub Pages](https://agoda-com.github.io/agoda-kraft/), for example `AG018: ... See https://agoda-com.github.io/agoda-kraft/AG018/`. The guides are built from `doc/` by the `Rule guides` workflow when `doc/` changes on `main`. Keep the `doc/AGxxx.md` file names stable, because published findings link to them.
+
 ## Getting Started
 
 ### Prerequisites

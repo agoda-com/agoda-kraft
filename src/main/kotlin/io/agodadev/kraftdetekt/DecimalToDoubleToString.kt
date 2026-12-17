@@ -16,14 +16,14 @@ import org.jetbrains.kotlin.resolve.BindingContext
 import org.jetbrains.kotlin.resolve.calls.util.getResolvedCall
 import org.jetbrains.kotlin.resolve.descriptorUtil.fqNameSafe
 
-private const val DECIMAL_PRECISION_LOSS = "Calling %s() on a BigDecimal before toString() can round the value, so the resulting text may differ from the original decimal. Use toPlainString() or format the BigDecimal directly."
+private const val DECIMAL_PRECISION_LOSS = "Calling %s() on a BigDecimal before toString() can round it or print 1.0E7, so the text no longer matches the decimal. Use toPlainString() or a decimal formatter."
 
 @RequiresTypeResolution
 class DecimalToDoubleToString(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Defect,
-        "AG009: This rule detects BigDecimal values converted to Double or Float before conversion to text. see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG009.md",
+        "Turning a BigDecimal into a Double or Float before printing it can round it or print scientific notation. Use toPlainString().".withRuleGuide("AG009"),
         Debt.FIVE_MINS,
     )
 

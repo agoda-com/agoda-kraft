@@ -19,14 +19,14 @@ import org.jetbrains.kotlin.resolve.calls.util.getResolvedCall
 import org.jetbrains.kotlin.resolve.descriptorUtil.fqNameSafe
 import org.jetbrains.kotlin.types.typeUtil.supertypes
 
-private const val MANUAL_EXCEPTION_ASSERTION = "This test uses try/catch and fail() to check for an exception, which mixes the tested call with the assertion's control flow. Use %s to show exactly which call must throw and which exception is expected, then assert details on the returned exception."
+private const val MANUAL_EXCEPTION_ASSERTION = "try/catch with fail() doesn't say which call must throw, and the test still passes if another line throws the same exception. Wrap the one call in %s and assert on the exception it returns."
 
 @RequiresTypeResolution
 class ManualExceptionAssertion(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Style,
-        "AG002: This rule detects tests that use try/catch and fail() to assert an exception. see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG002.md",
+        "A test that expects an exception with try/catch and fail() doesn't say which call must throw, and passes if another line throws. Use assertThrows or assertFailsWith.".withRuleGuide("AG002"),
         Debt.FIVE_MINS,
     )
 

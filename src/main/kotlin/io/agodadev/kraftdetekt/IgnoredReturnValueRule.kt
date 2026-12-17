@@ -8,13 +8,13 @@ import org.jetbrains.kotlin.resolve.calls.util.getResolvedCall
 import org.jetbrains.kotlin.types.typeUtil.isNothing
 import org.jetbrains.kotlin.types.typeUtil.isUnit
 
-private const val IGNORED_RETURN_VALUE = "The return value of this function call is ignored."
+private const val IGNORED_RETURN_VALUE = "The result of this call is thrown away, so an error, status or new value it returns is lost. Use the result, or suppress the finding if the call is only for its side effect."
 
 class IgnoredReturnValueRule(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Warning,
-        "AG001: This rule reports when a function call's return value is ignored. see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG001.md",
+        "A call whose result is thrown away can hide an error or a lost value. Use the result, or suppress the finding where only the side effect matters.".withRuleGuide("AG001"),
         Debt.FIVE_MINS
     )
 

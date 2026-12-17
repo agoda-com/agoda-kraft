@@ -23,13 +23,13 @@ import org.jetbrains.kotlin.psi.KtWhenExpression
 import org.jetbrains.kotlin.psi.psiUtil.collectDescendantsOfType
 import org.jetbrains.kotlin.psi.psiUtil.getParentOfType
 
-private const val REDUNDANT_RETURN_VARIABLE = "'%s' is used only as the result, so the temporary adds a step between the expression and the returned value. Use the initializer directly if the name does not clarify the result."
+private const val REDUNDANT_RETURN_VARIABLE = "'%s' is returned on the next line and used nowhere else, so the variable is an extra step to read. Return the expression directly, unless the name explains the value."
 
 class RedundantReturnVariable(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Style,
-        "AG016: This rule detects a local val whose only use is as the immediately returned result. see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG016.md",
+        "A local val that is returned on the next line and used nowhere else is an extra step to read. Return the expression directly.".withRuleGuide("AG016"),
         Debt.FIVE_MINS,
     )
 

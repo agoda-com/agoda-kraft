@@ -26,14 +26,14 @@ import org.jetbrains.kotlin.psi.psiUtil.collectDescendantsOfType
 import org.jetbrains.kotlin.resolve.BindingContext
 import org.jetbrains.kotlin.resolve.calls.util.getResolvedCall
 
-private const val TRIVIAL_FORWARDING_HELPER = "'%s' only forwards its parameters to '%s', so readers must follow an extra call to see what runs. Consider calling '%s' directly, or remove '%s' if unused."
+private const val TRIVIAL_FORWARDING_HELPER = "'%s' only passes its parameters on to '%s', so readers have to follow an extra call to see what runs. Call '%s' directly and delete '%s'."
 
 @RequiresTypeResolution
 class TrivialForwardingHelper(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Style,
-        "AG015: This rule detects private functions that only forward their parameters and have at most one reference in the file. see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG015.md",
+        "A private helper that only forwards its parameters to one call makes readers follow an extra hop. Call the target directly.".withRuleGuide("AG015"),
         Debt.FIVE_MINS,
     )
 

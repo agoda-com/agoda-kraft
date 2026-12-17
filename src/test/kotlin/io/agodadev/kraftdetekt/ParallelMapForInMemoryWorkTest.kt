@@ -31,7 +31,7 @@ class ParallelMapForInMemoryWorkTest {
 
         assertThat(findings).hasSize(3)
         assertThat(findings.first().issue.id).isEqualTo("ParallelMapForInMemoryWork")
-        assertThat(findings.first().message).contains("Review whether this workload benefits from parallel execution")
+        assertThat(findings.first().message).contains("can cost more than the work itself", "collection size and per-item cost")
             .doesNotContain("plain map")
     }
 

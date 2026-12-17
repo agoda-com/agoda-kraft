@@ -119,7 +119,7 @@ class InterpolatedLogMessageTest {
                 if (logger.isDebugEnabled) logger.debug("item=" + item)
             }
         """)
-        assertThat(findings.single().message).contains("uses interpolation or concatenation")
+        assertThat(findings.single().message).contains("built with a string template or '+'", "'{}' placeholders")
             .doesNotContain("before checking")
     }
 

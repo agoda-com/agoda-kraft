@@ -17,14 +17,14 @@ import org.jetbrains.kotlin.psi.KtNamedFunction
 import org.jetbrains.kotlin.resolve.BindingContext
 import org.jetbrains.kotlin.resolve.descriptorUtil.fqNameSafe
 
-private const val PUBLIC_TUPLE_RETURN = "Public function '%s' returns %s, so callers must infer what each position means. Return a named type with descriptive properties, such as a data class."
+private const val PUBLIC_TUPLE_RETURN = "Public function '%s' returns %s, so callers get unnamed positions (first, second) that are easy to mix up. Return a data class with named properties."
 
 @RequiresTypeResolution
 class NoTupleReturnInPublicApi(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Style,
-        "AG005: This rule detects explicit Pair or Triple return types on public functions in configured API packages. see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG005.md",
+        "A public function that returns Pair or Triple gives callers unnamed positions that are easy to mix up. Return a data class.".withRuleGuide("AG005"),
         Debt.FIVE_MINS,
     )
 

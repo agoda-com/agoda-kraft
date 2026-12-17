@@ -117,7 +117,7 @@ class RepeatedParameterGroupTest {
             fun second(x: Int, y: Int, z: Int) = Unit
             fun combined(a: Int, b: Int, c: Int, separator: Boolean, x: Int, y: Int, z: Int) = Unit
         """)
-        assertThat(findings.single().message).contains("'combined'", "repeated parameter groups")
+        assertThat(findings.single().message).contains("'combined'", "repeats parameter groups")
             .doesNotContain("declared by 'first'")
     }
 

@@ -27,7 +27,7 @@ class WeakCollectionAssertionTest {
         assertThat(findings.map { it.issue.id }.distinct()).containsExactly("WeakCollectionAssertion")
         assertThat(findings.map { it.entity.location.source.line }).containsExactly(5, 6, 7, 8, 9)
         assertThat(findings.map { it.message }.distinct().single())
-            .contains("checks collection emptiness", "only when they are part of the behavior under test")
+            .contains("only checks whether the collection is empty", "unless emptiness is what the test is about")
     }
 
     @Test

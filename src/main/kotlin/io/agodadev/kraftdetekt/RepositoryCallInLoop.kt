@@ -27,14 +27,14 @@ import org.jetbrains.kotlin.types.KotlinType
 import org.jetbrains.kotlin.types.typeUtil.makeNotNullable
 import org.jetbrains.kotlin.types.typeUtil.supertypes
 
-private const val REPOSITORY_CALL_IN_LOOP = "Call to '%s' on '%s' uses a loop value and can trigger a separate database or network round trip per item. Use a batch call for the collection if the API supports it."
+private const val REPOSITORY_CALL_IN_LOOP = "'%s' on '%s' runs once per loop item, so every item costs its own database or network round trip. Use a batch call that takes the whole collection, if the API has one."
 
 @RequiresTypeResolution
 class RepositoryCallInLoop(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Performance,
-        "AG012: This rule detects calls inside loops on configured repository or client types that use a value from the loop. see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG012.md",
+        "A repository or client call for each loop item makes one round trip per item. Use a batch call.".withRuleGuide("AG012"),
         Debt.FIVE_MINS,
     )
 

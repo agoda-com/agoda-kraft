@@ -19,8 +19,8 @@ import org.jetbrains.kotlin.psi.KtStringTemplateExpression
 import org.jetbrains.kotlin.psi.KtValueArgument
 import org.jetbrains.kotlin.psi.psiUtil.getStrictParentOfType
 
-private const val HARDCODED_URL = "Hardcoded URL literal. Read the endpoint from configuration if it needs to vary by deployment."
-private const val HARDCODED_NAMED_ARGUMENT = "Named argument '%s' uses literal %s. Read it from configuration if it needs operational tuning."
+private const val HARDCODED_URL = "This URL is hardcoded, so pointing at another environment needs a code change and a redeploy. Read it from configuration, or add the host to allowedHosts if it never changes."
+private const val HARDCODED_NAMED_ARGUMENT = "'%s = %s' is hardcoded, so tuning it needs a code change and a redeploy. Read it from configuration."
 
 /**
  * Reports URL string literals and integer literals passed as operational named arguments (timeouts, retries and
@@ -30,7 +30,7 @@ class HardcodedOperationalValue(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Maintainability,
-        "AG018: This rule detects hardcoded URLs and integer literals in named arguments for settings such as timeouts and retries. see https://github.com/agoda-com/agoda-kraft/blob/main/doc/AG018.md",
+        "A hardcoded URL, timeout or retry value needs a code change and a redeploy to change per environment. Read it from configuration.".withRuleGuide("AG018"),
         Debt.FIVE_MINS,
     )
 
