@@ -29,6 +29,7 @@ Agoda Kraft provides custom [Detekt](https://detekt.dev/) rules for Kotlin. Keep
 - [`RepeatedParameterGroup` (AG019)](doc/AG019.md): heuristic opt-in check for the same group of parameters repeated across functions in a file.
 - [`PrivateFileLocalExtension` (AG020)](doc/AG020.md): heuristic opt-in check for a private top-level extension used once in its file.
 - [`SecretsInLogs` (AG021)](doc/AG021.md): opt-in check for a secret or a whole request written to a log or logging context.
+- [`SpoofableRequestHeaders` (AG023)](doc/AG023.md): opt-in check for a trust or skip decision that reads a client-supplied header such as X-Forwarded-For.
 
 Rules marked heuristic cannot see the whole program (sizes, intent, other files), so expect some false positives and false negatives. Run them in a non-blocking mode first and review the findings before enforcing them. Each rule's document lists what it deliberately does not flag.
 
@@ -116,6 +117,11 @@ agoda-kraft:
     active: false
     sensitiveNameParts: 'token,password,secret,apikey,connectionstring,cookie,authorization'
     safeProjectionMethods: ''
+  SpoofableRequestHeaders:
+    active: false
+    headerNames: 'x-forwarded-for,x-forwarded-host,x-real-ip,host'
+    decisionFunctionNames: 'isInternal,isTrusted,shouldSkip'
+    trustedHeaderHelpers: ''
 ```
 
 Run `./gradlew detektMain detektTest` for [type-resolved analysis](https://detekt.dev/docs/1.23.8/gettingstarted/type-resolution/). The plain `detekt` task does not resolve types. Add matching include patterns if you also run the rule on custom test source sets.

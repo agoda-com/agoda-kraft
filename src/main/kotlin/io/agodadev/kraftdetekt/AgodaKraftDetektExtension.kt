@@ -32,6 +32,7 @@ class AgodaKraftDetektExtension : RuleSetProvider {
                 RepeatedParameterGroup(config),
                 PrivateFileLocalExtension(config),
                 SecretsInLogs(config),
+                SpoofableRequestHeaders(config),
                 // Add other rules here when there is new ones
             )
         )
