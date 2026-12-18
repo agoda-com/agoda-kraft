@@ -28,6 +28,7 @@ Agoda Kraft provides custom [Detekt](https://detekt.dev/) rules for Kotlin. Keep
 - [`HardcodedOperationalValue` (AG018)](doc/AG018.md): heuristic opt-in check for hardcoded URLs and named timeout/retry-style integer arguments.
 - [`RepeatedParameterGroup` (AG019)](doc/AG019.md): heuristic opt-in check for the same group of parameters repeated across functions in a file.
 - [`PrivateFileLocalExtension` (AG020)](doc/AG020.md): heuristic opt-in check for a private top-level extension used once in its file.
+- [`ConstantTimeSecretComparison` (AG022)](doc/AG022.md): opt-in check for a non-constant-time comparison of a secret, MAC, or signature.
 
 Rules marked heuristic cannot see the whole program (sizes, intent, other files), so expect some false positives and false negatives. Run them in a non-blocking mode first and review the findings before enforcing them. Each rule's document lists what it deliberately does not flag.
 
@@ -111,6 +112,9 @@ agoda-kraft:
     minOccurrences: 2
   PrivateFileLocalExtension:
     active: false
+  ConstantTimeSecretComparison:
+    active: false
+    secretNameParts: 'hash,mac,signature,token,secret,apikey'
 ```
 
 Run `./gradlew detektMain detektTest` for [type-resolved analysis](https://detekt.dev/docs/1.23.8/gettingstarted/type-resolution/). The plain `detekt` task does not resolve types. Add matching include patterns if you also run the rule on custom test source sets.
