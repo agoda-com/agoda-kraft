@@ -46,8 +46,35 @@ class IgnoredReturnValueRuleTest(private val env: KotlinCoreEnvironment) {
             "Test.kt\$returnsInt()"
         )
         findings.forEach { finding ->
-            assertThat(finding.message).isEqualTo(IGNORED_RETURN_VALUE)
+            assertThat(finding.message).isEqualTo(
+                "AG001: The result of this call is thrown away, so an error, status or new value it returns is lost. Use the result, or suppress the finding if the call is only for its side effect. See https://agoda-com.github.io/agoda-kraft/AG001/",
+            )
         }
+    }
+
+    @Test
+    fun `does not report calls whose values contribute to an expression body`() {
+        val code = """
+            fun normalizeLabel(label: String): String = label.trim()
+            fun label(): String = normalizeLabel("demo")
+            fun String.shout(): String = uppercase() + "!"
+            fun qualifiedLabel(): String = "demo".trim().uppercase()
+        """.trimIndent()
+
+        assertThat(IgnoredReturnValueRule(Config.empty).compileAndLintWithContext(env, code)).isEmpty()
+    }
+
+    @Test
+    fun `reports a discarded qualified call but not the call supplying its receiver`() {
+        val code = """
+            fun normalizeLabel(label: String): String = label
+            fun test() {
+                normalizeLabel("demo").uppercase()
+            }
+        """.trimIndent()
+
+        val findings = IgnoredReturnValueRule(Config.empty).compileAndLintWithContext(env, code)
+        assertThat(findings.map { it.entity.signature }).containsExactly("Test.kt\$uppercase()")
     }
 
     @Test

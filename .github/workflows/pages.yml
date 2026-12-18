@@ -1,0 +1,57 @@
+name: Rule guides
+
+# Publishes doc/ to https://agoda-com.github.io/agoda-kraft/. Finding messages link to <id>/ pages there.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "doc/**"
+      - ".github/workflows/pages.yml"
+  pull_request:
+    paths:
+      - "doc/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build rule guides
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build with Jekyll
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./doc
+          destination: ./_site
+      - name: Check every rule has a page
+        run: |
+          for doc in doc/AG*.md; do
+            id=$(basename "$doc" .md)
+            test -f "_site/$id/index.html" || { echo "Missing page for $id"; exit 1; }
+          done
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+
+  deploy:
+    name: Deploy to GitHub Pages
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
