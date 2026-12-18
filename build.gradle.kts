@@ -64,6 +64,10 @@ publishing {
         create<MavenPublication>("mavenJava") {
             artifactId = "agoda-kraft"
             from(components["java"])
+            artifact(layout.projectDirectory.file("kraft-defaults.yml").asFile) {
+                classifier = "defaults"
+                extension = "yml"
+            }
             pom {
                 name.set("agoda-kraft")
                 description.set(project.description)
