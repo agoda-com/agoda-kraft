@@ -37,10 +37,17 @@ dependencies {
     testImplementation("io.gitlab.arturbosch.detekt:detekt-test:$detektVersion")
     testImplementation(legacyKtlintCore)
     testImplementation("org.slf4j:slf4j-api:2.0.17")
+    testImplementation("io.github.microutils:kotlin-logging:3.0.5")
+    testImplementation("io.ktor:ktor-server-core:2.3.13")
+    testImplementation("jakarta.servlet:jakarta.servlet-api:6.0.0")
     testImplementation(platform("org.junit:junit-bom:5.11.4"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testImplementation("org.assertj:assertj-core:3.24.2")
+    testImplementation("jakarta.validation:jakarta.validation-api:3.0.2")
+    testImplementation("io.ktor:ktor-server-core:2.3.13")
+    testImplementation("org.springframework:spring-web:6.1.21")
+    testImplementation("org.springframework:spring-context:6.1.21")
 }
 
 tasks.test {
