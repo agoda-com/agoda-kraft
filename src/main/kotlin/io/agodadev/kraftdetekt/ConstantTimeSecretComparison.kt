@@ -70,11 +70,19 @@ class ConstantTimeSecretComparison(config: Config) : Rule(config) {
         }
         val callee = expression.calleeExpression as? KtNameReferenceExpression ?: return
         if (callee.getReferencedName() !in COMPARISON_NAMES) return
+        if (expression.isEqualityCallWithNull()) return
         val operands = buildList {
             expression.receiverOperand()?.let(::add)
             expression.valueArguments.mapNotNullTo(this) { it.getArgumentExpression() }
         }
         if (operands.any { it.isSensitive() }) reportComparison(expression)
+    }
+
+    private fun KtCallExpression.isEqualityCallWithNull(): Boolean {
+        val resolved = getResolvedCall(bindingContext) ?: return false
+        if (resolved.resultingDescriptor.fqNameSafe.asString() !in NULL_AWARE_EQUALITY_METHODS) return false
+        return resolved.valueArgumentsByIndex?.firstOrNull()?.arguments?.singleOrNull()
+            ?.getArgumentExpression()?.isNullLiteral() == true
     }
 
     private fun reportComparison(expression: KtCallExpression) {
@@ -169,6 +177,14 @@ class ConstantTimeSecretComparison(config: Config) : Rule(config) {
 
     private companion object {
         val COMPARISON_NAMES = setOf("equals", "equalsIgnoreCase", "contentEquals")
+        val NULL_AWARE_EQUALITY_METHODS = setOf(
+            "kotlin.Any.equals",
+            "kotlin.String.equals",
+            "java.lang.String.equals",
+            "java.lang.String.equalsIgnoreCase",
+            "kotlin.text.equals",
+            "kotlin.text.equalsIgnoreCase",
+        )
         val HASH_OR_MAC_METHODS = setOf(
             "java.security.MessageDigest.digest",
             "javax.crypto.Mac.doFinal",

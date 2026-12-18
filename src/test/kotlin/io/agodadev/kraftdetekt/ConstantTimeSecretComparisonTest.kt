@@ -182,6 +182,19 @@ class ConstantTimeSecretComparisonTest {
     }
 
     @Test
+    fun `reports string value comparisons but not equals calls with null`() {
+        val findings = lint("""
+            fun compare(token: String, secret: String?, other: String) {
+                token.equals(null)
+                secret?.equals(null)
+                secret.equals(null, ignoreCase = true)
+                token.equals(other)
+            }
+        """)
+        assertThat(findings.map { it.entity.location.source.line }).containsExactly(5)
+    }
+
+    @Test
     fun `reads secretNameParts from config and keeps the default under Config empty`() {
         val code = """
             fun check(etag: String, token: String, password: String, other: String): Boolean {
