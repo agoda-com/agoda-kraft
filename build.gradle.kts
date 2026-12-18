@@ -41,6 +41,10 @@ dependencies {
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testImplementation("org.assertj:assertj-core:3.24.2")
+    testImplementation("jakarta.validation:jakarta.validation-api:3.0.2")
+    testImplementation("io.ktor:ktor-server-core:2.3.13")
+    testImplementation("org.springframework:spring-web:6.1.21")
+    testImplementation("org.springframework:spring-context:6.1.21")
 }
 
 tasks.test {

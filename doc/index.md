@@ -26,3 +26,4 @@ Installation and configuration are in the [README](https://github.com/agoda-com/
 | [AG018](AG018.md) | `HardcodedOperationalValue` | Heuristic opt-in check for hardcoded URLs and named timeout/retry-style integer arguments. |
 | [AG019](AG019.md) | `RepeatedParameterGroup` | Heuristic opt-in check for the same group of parameters repeated across functions in a file. |
 | [AG020](AG020.md) | `PrivateFileLocalExtension` | Heuristic opt-in check for a private top-level extension used once in its file. |
+| [AG024](AG024.md) | `BoundedRequestValues` | Heuristic opt-in check for an unbounded collection or date range on a type received as a request body. |
