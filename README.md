@@ -54,7 +54,44 @@ dependencies {
 }
 ```
 
-Enable the rules you want in the YAML file your Detekt extension loads. The example below opts into `ManualExceptionAssertion` (AG002) and `RedundantTypeQualification` (AG003); set them to `active: false` if you don’t want them. The `includes` and `excludes` entries are example path filters, not defaults.
+### Shared Kraft defaults
+
+Starting with the release that adds [`kraft-defaults.yml`](kraft-defaults.yml), Kraft publishes it alongside the plugin as `io.agodadev:agoda-kraft:<version>:defaults@yml`. Loading it is optional: adding the plugin alone does not enable the rules. Use the same version for the plugin and its defaults.
+
+In a Gradle project that applies Detekt, resolve the defaults and load your repo config last so it takes precedence:
+
+```kotlin
+val kraftVersion = "<published-version>"
+val kraftDefaults by configurations.creating {
+    isCanBeConsumed = false
+}
+
+dependencies {
+    detektPlugins("io.agodadev:agoda-kraft:$kraftVersion")
+    kraftDefaults("io.agodadev:agoda-kraft:$kraftVersion:defaults@yml")
+}
+
+detekt {
+    config.setFrom(kraftDefaults, rootProject.file("config/detekt/detekt.yml"))
+    buildUponDefaultConfig = true
+}
+```
+
+Use this in place of the plugin-only setup above. Keep `config/detekt/detekt.yml` as `{}` if you don't need overrides, or list just the settings you want to change:
+
+```yaml
+agoda-kraft:
+  HardcodedOperationalValue:
+    severity: error
+  IgnoredReturnValueRule:
+    active: false
+```
+
+The shared config enables every Kraft rule. AG001 can overlap with Detekt's built-in `IgnoredReturnValue`, so disable one if both are enabled. AG005 checks only packages you list under `NoTupleReturnInPublicApi.packages`.
+
+### Manual rule selection
+
+If you don't load the shared config, enable the rules you want in your repo's Detekt YAML. The example below opts into `ManualExceptionAssertion` (AG002) and `RedundantTypeQualification` (AG003); set them to `active: false` if you don’t want them. The `includes` and `excludes` entries are example path filters, not defaults.
 
 ```yaml
 agoda-kraft:
