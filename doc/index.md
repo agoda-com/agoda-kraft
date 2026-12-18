@@ -29,3 +29,4 @@ Installation and configuration are in the [README](https://github.com/agoda-com/
 | [AG021](AG021.md) | `SecretsInLogs` | Opt-in check for a secret or a whole request written to a log or logging context. |
 | [AG022](AG022.md) | `ConstantTimeSecretComparison` | Opt-in check for a non-constant-time comparison of a secret, MAC, or signature. |
 | [AG023](AG023.md) | `SpoofableRequestHeaders` | Opt-in check for a trust or skip decision that reads a client-supplied header such as X-Forwarded-For. |
+| [AG024](AG024.md) | `BoundedRequestValues` | Heuristic opt-in check for an unbounded collection or date range on a type received as a request body. |

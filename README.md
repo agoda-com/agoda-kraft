@@ -31,6 +31,7 @@ Agoda Kraft provides custom [Detekt](https://detekt.dev/) rules for Kotlin. Keep
 - [`SecretsInLogs` (AG021)](doc/AG021.md): opt-in check for a secret or a whole request written to a log or logging context.
 - [`ConstantTimeSecretComparison` (AG022)](doc/AG022.md): opt-in check for a non-constant-time comparison of a secret, MAC, or signature.
 - [`SpoofableRequestHeaders` (AG023)](doc/AG023.md): opt-in check for a trust or skip decision that reads a client-supplied header such as X-Forwarded-For.
+- [`BoundedRequestValues` (AG024)](doc/AG024.md): heuristic opt-in check for an unbounded collection or date range on a type received as a request body.
 
 Rules marked heuristic cannot see the whole program (sizes, intent, other files), so expect some false positives and false negatives. Run them in a non-blocking mode first and review the findings before enforcing them. Each rule's document lists what it deliberately does not flag.
 
@@ -114,6 +115,9 @@ agoda-kraft:
     minOccurrences: 2
   PrivateFileLocalExtension:
     active: false
+  BoundedRequestValues:
+    active: false
+    maxSpanAnnotationNames: 'MaxDateSpan'
   ConstantTimeSecretComparison:
     active: false
     secretNameParts: 'hash,mac,signature,token,secret,apikey'
