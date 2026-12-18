@@ -30,6 +30,23 @@ class BoundedRequestValuesTest {
     }
 
     @Test
+    fun `ktor receive does not enforce size annotations`() {
+        val findings = lint("""
+            import io.ktor.server.application.ApplicationCall
+            import io.ktor.server.request.receive
+            import io.ktor.server.request.receiveNullable
+            import jakarta.validation.constraints.Size
+            data class SearchRequest(@field:Size(max = 500) val ids: List<Long>)
+            suspend fun load(call: ApplicationCall) {
+                call.receive<SearchRequest>()
+                call.receiveNullable<SearchRequest>()
+            }
+        """)
+        assertThat(findings).hasSize(1)
+        assertThat(findings.single().message).contains("ids", "Configure Ktor request validation")
+    }
+
+    @Test
     fun `does not report a list with Size max`() {
         assertThat(lint("""
             import jakarta.validation.constraints.Size

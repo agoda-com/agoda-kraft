@@ -53,7 +53,11 @@ import org.jetbrains.kotlin.types.typeUtil.makeNotNullable
 private const val GUIDE = "AG024"
 
 private const val UNBOUNDED_COLLECTION =
-    "Property '%s' is an unbounded %s on a request, so one call can send a huge collection and force the server to process all of it. Add @Size(max = …) from jakarta.validation.constraints or javax.validation.constraints."
+    "Property '%s' is an unbounded %s on a request, so one call can send a huge collection and force the server to process all of it."
+private const val SPRING_COLLECTION_ADVICE =
+    "Add @Size(max = …) from jakarta.validation.constraints or javax.validation.constraints and enable request validation."
+private const val KTOR_COLLECTION_ADVICE =
+    "Configure Ktor request validation to reject oversized collections; @Size is not enforced by receive alone."
 
 private const val UNBOUNDED_DATE_RANGE =
     "Properties '%s' and '%s' are an unbounded date range on a request, so one call can ask for an arbitrarily long span. Add a span annotation, a constraint on the type, or compare the two properties."
@@ -68,7 +72,7 @@ class BoundedRequestValues(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
         Severity.Warning,
-        "An unbounded collection or date range on a request can force the server to do unbounded work. Cap the collection with @Size(max = …) and the date range with a span check.".withRuleGuide(GUIDE),
+        "An unbounded collection or date range on a request can force the server to do unbounded work. Validate the item count and date span before processing the request.".withRuleGuide(GUIDE),
         Debt.FIVE_MINS,
     )
 
@@ -110,17 +114,16 @@ class BoundedRequestValues(config: Config) : Rule(config) {
         seen[qualifiedName] = depth
 
         val properties = classDescriptor.publicProperties()
+        val isKtorReceive = fallback is KtCallExpression
         reportDatePairs(classDescriptor, properties, prefix, root, files, fallback, reported)
         for (property in properties) {
             val path = qualify(prefix, property.name.asString())
             val type = property.type
             if (type.isCollectionOrArray()) {
-                if (!property.hasSizeMax()) {
-                    reportOnce(
-                        reported,
-                        property.anchor(fallback),
-                        UNBOUNDED_COLLECTION.format(path, type.collectionLabel()).withRuleGuide(GUIDE),
-                    )
+                if (isKtorReceive || !property.hasSizeMax()) {
+                    val advice = if (isKtorReceive) KTOR_COLLECTION_ADVICE else SPRING_COLLECTION_ADVICE
+                    val problem = UNBOUNDED_COLLECTION.format(path, type.collectionLabel())
+                    reportOnce(reported, property.anchor(fallback), "$problem $advice".withRuleGuide(GUIDE))
                 }
                 continue
             }
