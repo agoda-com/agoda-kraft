@@ -42,3 +42,11 @@ agoda-kraft:
     active: true
   PrivateFileLocalExtension:
     active: true
+  SecretsInLogs:
+    active: true
+  ConstantTimeSecretComparison:
+    active: true
+  SpoofableRequestHeaders:
+    active: true
+  BoundedRequestValues:
+    active: true
