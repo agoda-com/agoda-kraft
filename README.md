@@ -28,8 +28,14 @@ Agoda Kraft provides custom [Detekt](https://detekt.dev/) rules for Kotlin. Keep
 - [`HardcodedOperationalValue` (AG018)](doc/AG018.md): heuristic opt-in check for hardcoded URLs and named timeout/retry-style integer arguments.
 - [`RepeatedParameterGroup` (AG019)](doc/AG019.md): heuristic opt-in check for the same group of parameters repeated across functions in a file.
 - [`PrivateFileLocalExtension` (AG020)](doc/AG020.md): heuristic opt-in check for a private top-level extension used once in its file.
+- [`SecretsInLogs` (AG021)](doc/AG021.md): heuristic opt-in warning for logging secrets or whole HTTP data.
+- [`ConstantTimeSecretComparison` (AG022)](doc/AG022.md): heuristic opt-in warning for ordinary equality comparisons on secrets or MACs.
+- [`SpoofableRequestHeaders` (AG023)](doc/AG023.md): heuristic opt-in warning for using raw request headers in trust decisions.
+- [`BoundedRequestValues` (AG024)](doc/AG024.md): heuristic opt-in warning for request collections and date ranges without recognized upper bounds.
 
 Rules marked heuristic cannot see the whole program (sizes, intent, other files), so expect some false positives and false negatives. Run them in a non-blocking mode first and review the findings before enforcing them. Each rule's document lists what it deliberately does not flag.
+
+AG021–AG024 are off by default. When you enable them, `severity: warning` sets the report level. Detekt 1.23.8 can still count warnings toward the build's issue limit. For a report-only pilot, run a separate Detekt job that does not gate the build.
 
 Each finding says what is wrong, why it matters, and what to change, then links to the rule's guide on [GitHub Pages](https://agoda-com.github.io/agoda-kraft/), for example `AG018: ... See https://agoda-com.github.io/agoda-kraft/AG018/`. The guides are built from `doc/` by the `Rule guides` workflow when `doc/` changes on `main`. Keep the `doc/AGxxx.md` file names stable, because published findings link to them.
 
@@ -111,6 +117,18 @@ agoda-kraft:
     minOccurrences: 2
   PrivateFileLocalExtension:
     active: false
+  SecretsInLogs:
+    active: false
+    severity: warning
+  ConstantTimeSecretComparison:
+    active: false
+    severity: warning
+  SpoofableRequestHeaders:
+    active: false
+    severity: warning
+  BoundedRequestValues:
+    active: false
+    severity: warning
 ```
 
 Run `./gradlew detektMain detektTest` for [type-resolved analysis](https://detekt.dev/docs/1.23.8/gettingstarted/type-resolution/). The plain `detekt` task does not resolve types. Add matching include patterns if you also run the rule on custom test source sets.
