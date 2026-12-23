@@ -8,6 +8,8 @@ import org.jetbrains.kotlin.resolve.calls.util.getResolvedCall
 import org.jetbrains.kotlin.types.typeUtil.isNothing
 import org.jetbrains.kotlin.types.typeUtil.isUnit
 
+private const val IGNORED_RETURN_VALUE = "The return value of %s is discarded. Use the result, or suppress this finding if you only need the side effect."
+
 class IgnoredReturnValueRule(config: Config) : Rule(config) {
     override val issue = Issue(
         javaClass.simpleName,
@@ -51,8 +53,7 @@ class IgnoredReturnValueRule(config: Config) : Rule(config) {
     private fun reportIgnoredReturnValue(expression: KtCallExpression) {
         val callee = (expression.calleeExpression as? KtNameReferenceExpression)?.text?.trim('`')
         val call = callee?.let { "`$it`" } ?: "this call"
-        val message = "The return value of $call is discarded. " +
-            "Use the result, or suppress this finding if you only need the side effect."
+        val message = IGNORED_RETURN_VALUE.format(call)
         report(CodeSmell(issue, Entity.from(expression), message.withRuleGuide("AG001")))
     }
 }
