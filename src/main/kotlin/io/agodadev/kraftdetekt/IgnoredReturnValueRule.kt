@@ -25,10 +25,11 @@ class IgnoredReturnValueRule(config: Config) : Rule(config) {
             return
         }
 
-        val resolvedCall = expression.getResolvedCall(bindingContext) ?: return
-        val returnType = resolvedCall.resultingDescriptor.returnType ?: return
+        val function = expression.getResolvedCall(bindingContext)?.resultingDescriptor ?: return
+        val returnType = function.returnType ?: return
 
         if (returnType.isUnit() || returnType.isNothing()) return
+        if (function.annotations.any { it.fqName?.shortName()?.asString() == "CanIgnoreReturnValue" }) return
 
         // The selector's result is the result of the full qualified call, not its receiver.
         val parent = expression.parent as? KtQualifiedExpression

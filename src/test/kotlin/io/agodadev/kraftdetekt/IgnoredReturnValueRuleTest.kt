@@ -53,6 +53,31 @@ class IgnoredReturnValueRuleTest(private val env: KotlinCoreEnvironment) {
     }
 
     @Test
+    fun `reports discarded Boolean results unless the function allows ignoring them`() {
+        val code = """
+            package fixture
+
+            @Target(AnnotationTarget.FUNCTION)
+            annotation class CanIgnoreReturnValue
+
+            class EventLog {
+                @CanIgnoreReturnValue
+                fun recordEvent(): Boolean = true
+
+                fun sendEvent(): Boolean = true
+            }
+
+            fun test(log: EventLog) {
+                log.recordEvent()
+                log.sendEvent()
+            }
+        """.trimIndent()
+
+        val findings = IgnoredReturnValueRule(Config.empty).compileAndLintWithContext(env, code)
+        assertThat(findings.map { it.entity.signature }).containsExactly("Test.kt\$sendEvent()")
+    }
+
+    @Test
     fun `does not report calls whose values contribute to an expression body`() {
         val code = """
             fun normalizeLabel(label: String): String = label.trim()
