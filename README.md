@@ -220,7 +220,7 @@ git clone https://github.com/agoda-com/agoda-kraft.git
 
 What's that? You prefer VS Code? Well, we suppose you could use it, but let's just say JetB... Just kidding, use whatever you like – we're not the IDE police.
 
-3. Set `JAVA_HOME` to JDK 21, then build the project:
+3. Build the project:
 
 ```bash
 ./gradlew build
