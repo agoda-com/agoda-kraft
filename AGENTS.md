@@ -4,7 +4,7 @@ Kraft ships opinionated Detekt rules for Kotlin. Keep Detekt rule changes separa
 
 ## Build and test
 
-Run the Gradle wrapper with JDK 17 from the repository root:
+Run the Gradle wrapper with JDK 21 from the repository root:
 
 ```sh
 ./gradlew test --tests '*WeakCollectionAssertionTest'  # Example: one rule

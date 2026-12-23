@@ -41,8 +41,8 @@ Each finding says what is wrong, why it matters, and what to change, then links 
 
 ### Prerequisites
 
-- **Build Kraft:** JDK 17 and the Gradle 8.12.1 wrapper. Kraft compiles with Kotlin 2.0.21 to match the Detekt 1.23.8 compiler and API.
-- **Run Kraft:** Detekt **1.23.8**. The Kotlin version used to compile the analyzed service is separate from Detekt's internal compiler. The generated service compatibility check used Kotlin **2.3.20**, Gradle **9.6.1**, and JDK **21**. This does not imply Detekt 1.x supports every Kotlin 2.3 language feature.
+- **Build Kraft:** Use JDK 21 and the Gradle 8.14.9 wrapper. Kraft compiles with Kotlin 2.0.21 to match the Detekt 1.23.8 compiler and API.
+- **Run Kraft:** Detekt **1.23.8** on **Java 21 or newer**. Java 21 is required to load Kraft, not as the JVM target of the code it analyzes. The Kotlin version used to compile the analyzed service is separate from Detekt's internal compiler. The generated service compatibility check used Kotlin **2.3.20**, Gradle **9.6.1**, and JDK **21**. This does not imply Detekt 1.x supports every Kotlin 2.3 language feature.
 
 ### Installation
 
