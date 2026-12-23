@@ -8,7 +8,7 @@ import org.jetbrains.kotlin.resolve.calls.util.getResolvedCall
 import org.jetbrains.kotlin.types.typeUtil.isNothing
 import org.jetbrains.kotlin.types.typeUtil.isUnit
 
-private const val IGNORED_RETURN_VALUE = "The result of this call is thrown away, so an error, status or new value it returns is lost. Use the result, or suppress the finding if the call is only for its side effect."
+private const val IGNORED_RETURN_VALUE = "The return value of %s is discarded. Use the result, or suppress this finding if you only need the side effect."
 
 class IgnoredReturnValueRule(config: Config) : Rule(config) {
     override val issue = Issue(
@@ -25,10 +25,11 @@ class IgnoredReturnValueRule(config: Config) : Rule(config) {
             return
         }
 
-        val resolvedCall = expression.getResolvedCall(bindingContext) ?: return
-        val returnType = resolvedCall.resultingDescriptor.returnType ?: return
+        val function = expression.getResolvedCall(bindingContext)?.resultingDescriptor ?: return
+        val returnType = function.returnType ?: return
 
         if (returnType.isUnit() || returnType.isNothing()) return
+        if (function.annotations.any { it.fqName?.shortName()?.asString() == "CanIgnoreReturnValue" }) return
 
         // The selector's result is the result of the full qualified call, not its receiver.
         val parent = expression.parent as? KtQualifiedExpression
@@ -49,7 +50,10 @@ class IgnoredReturnValueRule(config: Config) : Rule(config) {
         return false
     }
 
-    private fun reportIgnoredReturnValue(expression: KtExpression) {
-        report(CodeSmell(issue, Entity.from(expression), IGNORED_RETURN_VALUE.withRuleGuide("AG001")))
+    private fun reportIgnoredReturnValue(expression: KtCallExpression) {
+        val callee = (expression.calleeExpression as? KtNameReferenceExpression)?.text?.trim('`')
+        val call = callee?.let { "`$it`" } ?: "this call"
+        val message = IGNORED_RETURN_VALUE.format(call)
+        report(CodeSmell(issue, Entity.from(expression), message.withRuleGuide("AG001")))
     }
 }

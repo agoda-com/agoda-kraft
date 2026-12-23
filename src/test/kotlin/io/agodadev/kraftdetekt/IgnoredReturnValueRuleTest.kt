@@ -45,11 +45,35 @@ class IgnoredReturnValueRuleTest(private val env: KotlinCoreEnvironment) {
             "Test.kt\$returnsString()",
             "Test.kt\$returnsInt()"
         )
-        findings.forEach { finding ->
-            assertThat(finding.message).isEqualTo(
-                "AG001: The result of this call is thrown away, so an error, status or new value it returns is lost. Use the result, or suppress the finding if the call is only for its side effect. See https://agoda-com.github.io/agoda-kraft/AG001/",
-            )
-        }
+        assertThat(findings.map { it.message }).containsExactlyInAnyOrder(
+            "AG001: The return value of `returnsString` is discarded. Use the result, or suppress this finding if you only need the side effect. See https://agoda-com.github.io/agoda-kraft/AG001/",
+            "AG001: The return value of `returnsInt` is discarded. Use the result, or suppress this finding if you only need the side effect. See https://agoda-com.github.io/agoda-kraft/AG001/",
+        )
+    }
+
+    @Test
+    fun `reports discarded Boolean results unless the function allows ignoring them`() {
+        val code = """
+            package fixture
+
+            @Target(AnnotationTarget.FUNCTION)
+            annotation class CanIgnoreReturnValue
+
+            class EventLog {
+                @CanIgnoreReturnValue
+                fun recordEvent(): Boolean = true
+
+                fun sendEvent(): Boolean = true
+            }
+
+            fun test(log: EventLog) {
+                log.recordEvent()
+                log.sendEvent()
+            }
+        """.trimIndent()
+
+        val findings = IgnoredReturnValueRule(Config.empty).compileAndLintWithContext(env, code)
+        assertThat(findings.map { it.entity.signature }).containsExactly("Test.kt\$sendEvent()")
     }
 
     @Test

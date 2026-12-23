@@ -8,7 +8,7 @@ Agoda Kraft provides custom [Detekt](https://detekt.dev/) rules for Kotlin. Keep
 
 ## Rules
 
-- [`IgnoredReturnValueRule` (AG001)](doc/AG001.md): legacy opt-in check for discarded function results. For new consumers, start with Detekt's built-in `IgnoredReturnValue`; enabling both can report the same call.
+- [`IgnoredReturnValueRule` (AG001)](doc/AG001.md): opt-in check for discarded function results. Supports `@CanIgnoreReturnValue`; use either AG001 or Detekt's built-in `IgnoredReturnValue`, not both.
 - [`ManualExceptionAssertion` (AG002)](doc/AG002.md): opt-in check for a manual `try`/`catch` exception assertion in tests.
 - [`RedundantTypeQualification` (AG003)](doc/AG003.md): opt-in check for package qualifiers on already-imported types in top-level signatures.
 - [`LogCaughtExceptionWithCause` (AG004)](doc/AG004.md): opt-in check for SLF4J warnings and errors that log a caught exception's message without passing a throwable.
@@ -87,7 +87,7 @@ agoda-kraft:
     active: false
 ```
 
-The shared config enables every Kraft rule. AG001 can overlap with Detekt's built-in `IgnoredReturnValue`, so disable one if both are enabled. AG005 checks only packages you list under `NoTupleReturnInPublicApi.packages`.
+The shared config enables every Kraft rule, including AG001, and disables Detekt's built-in `IgnoredReturnValue` to avoid duplicate warnings. To use Detekt's version instead, disable `agoda-kraft.IgnoredReturnValueRule` and set `potential-bugs.IgnoredReturnValue.active: true` in your repo config. AG005 checks only packages you list under `NoTupleReturnInPublicApi.packages`.
 
 ### Manual rule selection
 

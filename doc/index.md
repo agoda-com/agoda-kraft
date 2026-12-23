@@ -6,7 +6,7 @@ Installation and configuration are in the [README](https://github.com/agoda-com/
 
 | ID | Rule | What it flags |
 |---|---|---|
-| [AG001](AG001.md) | `IgnoredReturnValueRule` | Legacy opt-in check for discarded function results. For new consumers, start with Detekt's built-in `IgnoredReturnValue`; enabling both can report the same call. |
+| [AG001](AG001.md) | `IgnoredReturnValueRule` | Opt-in check for discarded function results. Skips functions annotated with `@CanIgnoreReturnValue`. |
 | [AG002](AG002.md) | `ManualExceptionAssertion` | Opt-in check for a manual `try`/`catch` exception assertion in tests. |
 | [AG003](AG003.md) | `RedundantTypeQualification` | Opt-in check for package qualifiers on already-imported types in top-level signatures. |
 | [AG004](AG004.md) | `LogCaughtExceptionWithCause` | Opt-in check for SLF4J warnings and errors that log a caught exception's message without passing a throwable. |
