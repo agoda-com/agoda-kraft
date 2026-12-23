@@ -45,11 +45,10 @@ class IgnoredReturnValueRuleTest(private val env: KotlinCoreEnvironment) {
             "Test.kt\$returnsString()",
             "Test.kt\$returnsInt()"
         )
-        findings.forEach { finding ->
-            assertThat(finding.message).isEqualTo(
-                "AG001: The result of this call is thrown away, so an error, status or new value it returns is lost. Use the result, or suppress the finding if the call is only for its side effect. See https://agoda-com.github.io/agoda-kraft/AG001/",
-            )
-        }
+        assertThat(findings.map { it.message }).containsExactlyInAnyOrder(
+            "AG001: The return value of `returnsString` is discarded. Use the result, or suppress this finding if you only need the side effect. See https://agoda-com.github.io/agoda-kraft/AG001/",
+            "AG001: The return value of `returnsInt` is discarded. Use the result, or suppress this finding if you only need the side effect. See https://agoda-com.github.io/agoda-kraft/AG001/",
+        )
     }
 
     @Test
