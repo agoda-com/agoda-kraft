@@ -87,7 +87,7 @@ agoda-kraft:
     active: false
 ```
 
-The shared config enables every Kraft rule. AG001 can overlap with Detekt's built-in `IgnoredReturnValue`, so disable one if both are enabled. AG005 checks only packages you list under `NoTupleReturnInPublicApi.packages`.
+The shared config enables every Kraft rule, including AG001, and disables Detekt's built-in `IgnoredReturnValue` to avoid duplicate warnings. To use Detekt's version instead, disable `agoda-kraft.IgnoredReturnValueRule` and set `potential-bugs.IgnoredReturnValue.active: true` in your repo config. AG005 checks only packages you list under `NoTupleReturnInPublicApi.packages`.
 
 ### Manual rule selection
 

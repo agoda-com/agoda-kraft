@@ -1,4 +1,9 @@
 # Load this before your repository's detekt.yml. The last config takes precedence.
+potential-bugs:
+  # AG001 already checks discarded results. Run only one rule to avoid duplicates.
+  IgnoredReturnValue:
+    active: false
+
 agoda-kraft:
   active: true
   IgnoredReturnValueRule:
