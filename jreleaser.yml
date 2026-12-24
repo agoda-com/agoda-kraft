@@ -6,9 +6,10 @@ project:
   license: Apache-2.0
   links:
     homepage: "https://github.com/agoda-com/agoda-kraft"
-  java:
-    groupId: io.agodadev
-    version: "21"
+  languages:
+    java:
+      groupId: io.agodadev
+      version: "21"
   maintainers:
     - Agoda
   copyright: 2024 Agoda
@@ -20,7 +21,9 @@ release:
 
 signing:
   active: ALWAYS
-  armored: true
+  pgp:
+    active: ALWAYS
+    armored: true
 
 distributions:
   kraft:
